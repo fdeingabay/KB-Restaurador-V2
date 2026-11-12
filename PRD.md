@@ -30,10 +30,10 @@ Solo se construye la base de conocimiento. Ninguna aplicación la consume todav�
 
 ### Usuario
 
-**Quién.** Un restaurador del museo. Experto en su dominio; no programador. No tiene permisos de
+**Quién:** Un restaurador del museo. Experto en su dominio; no programador. No tiene permisos de
 administrador en su máquina ni acceso a infraestructura del museo.
 
-**Qué necesita.** Cargar conocimiento en ratos sueltos entre otras tareas, poder cerrar la
+**Qué necesita:** Cargar conocimiento en ratos sueltos entre otras tareas, poder cerrar la
 aplicación en cualquier momento sin perder nada, y retomar sabiendo dónde había quedado. Partir
 de lo que ya trae el Atlas en lugar de una pantalla en blanco, y ver si lo que cargó reproduce
 sus dictámenes, y por qué no cuando no lo hace.
