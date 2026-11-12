@@ -58,7 +58,7 @@ sus dictámenes, y por qué no cuando no lo hace.
 - **RF-01** — El sistema debe descubrir el catálogo de procesos desde `/identification/`, obteniendo
   nombre y `process_id` de cada uno, sin lista embebida en el código.
 - **RF-02** — El sistema debe, para cada proceso, resolver vía `/change_process_idpage/` el nombre
-  de su grupo y sus especímenes con id y nombre.
+  de su grupo y sus especímenes con Id y nombre.
 - **RF-03** — El sistema debe descargar la matriz completa de vectores de característica desde
   `/json_process_keyword_list/`.
 - **RF-04** — El sistema debe registrar cada ingesta como una **instantánea identificada**: fecha,
