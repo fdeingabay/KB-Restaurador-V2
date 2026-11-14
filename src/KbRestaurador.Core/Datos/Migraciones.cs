@@ -6,7 +6,7 @@ namespace KbRestaurador.Core.Datos;
 /// final; nunca se edita una ya publicada.
 /// </summary>
 /// <remarks>
-/// Toda tabla de datos importados del Atlas (procesos, grupos, especímenes, entradas de la matriz)
+/// Toda tabla de datos importados del Atlas (facetas, valores, procesos, especímenes, entradas de la matriz)
 /// lleva <c>instantanea_id INTEGER NOT NULL REFERENCES instantanea (id)</c> (RF-05, AC-05).
 /// </remarks>
 internal static class Migraciones
@@ -33,6 +33,24 @@ internal static class Migraciones
             tamano         INTEGER NOT NULL CHECK (tamano >= 0),
             descargado_en  TEXT NOT NULL
         ) STRICT;
+        """,
+
+        // 2. Facetas y valores de filters (RF-01), con el id y el nombre tal como vienen del Atlas.
+        """
+        CREATE TABLE faceta (
+            id             INTEGER PRIMARY KEY,
+            instantanea_id INTEGER NOT NULL REFERENCES instantanea (id),
+            nombre         TEXT NOT NULL
+        ) STRICT;
+
+        CREATE TABLE valor (
+            id             INTEGER PRIMARY KEY,
+            instantanea_id INTEGER NOT NULL REFERENCES instantanea (id),
+            faceta_id      INTEGER NOT NULL REFERENCES faceta (id),
+            nombre         TEXT NOT NULL
+        ) STRICT;
+
+        CREATE INDEX valor_faceta ON valor (faceta_id);
         """,
     ];
 }
