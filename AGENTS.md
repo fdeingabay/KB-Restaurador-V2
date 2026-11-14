@@ -27,6 +27,12 @@ dotnet publish src/KbRestaurador.App -c Release -r win-x64 --self-contained -p:P
                                                     # .exe portable en publish/ (con las DLL nativas al lado)
 ```
 
+## Cómo desarrollar
+- TDD estricto: primero se escriben los tests y se corren para verlos fallar; recién después se
+  escribe el código que los hace pasar, **sin modificar los tests**. Si para que compilen hace
+  falta, se agrega solo la firma de la API, con cuerpos que lanzan `NotImplementedException`.
+- Si un test parece estar mal, se avisa antes de cambiarlo; no se ajusta para que pase.
+
 ## Qué NO hacer
 - No marcar nada como **excluyente** a partir de los datos del Atlas, aunque ningún espécimen tenga ese valor. Lo excluyente lo carga solo el restaurador; un valor no observado es **sin datos** (RF-16, RF-18, R-03, R-06).
 - No normalizar valores en silencio (mayúsculas, espacios, typos). El parseo no pierde ni inventa valores, y las variantes las arbitra el restaurador (RF-08 a RF-11).
