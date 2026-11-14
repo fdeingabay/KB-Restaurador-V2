@@ -34,5 +34,28 @@ internal static class Migraciones
             descargado_en  TEXT NOT NULL
         ) STRICT;
         """,
+
+        // 2. Decisiones sobre variantes y términos en español (RF-10 a RF-12).
+        """
+        -- Una fila por cada valor de un grupo ya arbitrado; la clave primaria hace la decisión
+        -- definitiva. canonico = valor si quedó como distinto (rechazado, no marcado o el canónico
+        -- mismo); si no, el canónico del que es alias. Los valores se identifican por su texto tal
+        -- como viene en la matriz (comparación binaria, sensible a mayúsculas y espacios).
+        CREATE TABLE decision_variante (
+            faceta   TEXT NOT NULL,
+            valor    TEXT NOT NULL,
+            canonico TEXT NOT NULL,
+            PRIMARY KEY (faceta, valor),
+            FOREIGN KEY (faceta, canonico) REFERENCES decision_variante (faceta, valor)
+        ) STRICT;
+
+        -- El término en español de un canónico, opcional y tal como lo escribió el restaurador.
+        CREATE TABLE termino_espanol (
+            faceta  TEXT NOT NULL,
+            valor   TEXT NOT NULL,
+            termino TEXT NOT NULL,
+            PRIMARY KEY (faceta, valor)
+        ) STRICT;
+        """,
     ];
 }

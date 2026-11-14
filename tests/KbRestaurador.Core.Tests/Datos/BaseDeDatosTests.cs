@@ -36,14 +36,16 @@ public sealed class BaseDeDatosTests : IDisposable
     }
 
     [Fact]
-    public void El_esquema_actual_tiene_la_instantanea_y_sus_recursos()
+    public void El_esquema_actual_tiene_la_instantanea_sus_recursos_y_las_decisiones_sobre_variantes()
     {
         var bd = BaseDeDatos.Abrir(_carpeta);
 
-        Assert.Equal(1, bd.Version);
+        Assert.Equal(2, bd.Version);
         using var conexion = bd.AbrirConexion();
         Assert.Equal(1L, Escalar(conexion, "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'instantanea';"));
         Assert.Equal(1L, Escalar(conexion, "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'recurso';"));
+        Assert.Equal(1L, Escalar(conexion, "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'decision_variante';"));
+        Assert.Equal(1L, Escalar(conexion, "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'termino_espanol';"));
     }
 
     [Theory]
