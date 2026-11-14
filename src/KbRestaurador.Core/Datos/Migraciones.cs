@@ -52,5 +52,40 @@ internal static class Migraciones
 
         CREATE INDEX valor_faceta ON valor (faceta_id);
         """,
+
+        // 3. Catálogo de sections/with-relations (RF-02): secciones, tipos, procesos y especímenes, con
+        // el id y el nombre tal como vienen del Atlas.
+        """
+        CREATE TABLE seccion (
+            id             INTEGER PRIMARY KEY,
+            instantanea_id INTEGER NOT NULL REFERENCES instantanea (id),
+            nombre         TEXT NOT NULL
+        ) STRICT;
+
+        CREATE TABLE tipo (
+            id             INTEGER PRIMARY KEY,
+            instantanea_id INTEGER NOT NULL REFERENCES instantanea (id),
+            seccion_id     INTEGER NOT NULL REFERENCES seccion (id),
+            nombre         TEXT NOT NULL
+        ) STRICT;
+
+        CREATE TABLE proceso (
+            id             INTEGER PRIMARY KEY,
+            instantanea_id INTEGER NOT NULL REFERENCES instantanea (id),
+            tipo_id        INTEGER NOT NULL REFERENCES tipo (id),
+            nombre         TEXT NOT NULL
+        ) STRICT;
+
+        CREATE TABLE especimen (
+            id             INTEGER PRIMARY KEY,
+            instantanea_id INTEGER NOT NULL REFERENCES instantanea (id),
+            proceso_id     INTEGER NOT NULL REFERENCES proceso (id),
+            nombre         TEXT NOT NULL
+        ) STRICT;
+
+        CREATE INDEX tipo_seccion ON tipo (seccion_id);
+        CREATE INDEX proceso_tipo ON proceso (tipo_id);
+        CREATE INDEX especimen_proceso ON especimen (proceso_id);
+        """,
     ];
 }

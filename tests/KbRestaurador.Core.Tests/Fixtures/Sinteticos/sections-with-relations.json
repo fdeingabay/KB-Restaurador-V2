@@ -1,0 +1,467 @@
+[
+  {
+    "id": 4,
+    "name": "Pre-Photographic",
+    "position": "0",
+    "created_at": "2025-03-28T11:16:48.000000Z",
+    "updated_at": "2026-05-29T18:37:54.000000Z",
+    "image_types": [
+      {
+        "id": 4,
+        "image_section_id": "4",
+        "position": "0",
+        "name": "Intaglio",
+        "created_at": null,
+        "updated_at": null,
+        "images": [
+          {
+            "id": 4,
+            "image_type_id": "4",
+            "position": "0",
+            "start_year": "1450",
+            "end_year": "1885",
+            "image_url": "test.pdf",
+            "name": "Intaglio",
+            "alt_text": "",
+            "created_at": null,
+            "updated_at": "2025-09-17T19:32:00.000000Z",
+            "overviews": [],
+            "magnifications": [],
+            "objects": [],
+            "surfaces": [],
+            "variations": [],
+            "subtypes": [
+              {
+                "id": 4,
+                "image_id": "4",
+                "position": "0",
+                "start_year": "1770",
+                "end_year": "1830",
+                "name": "Aquatint, Hand-Colored",
+                "created_at": null,
+                "updated_at": "2026-05-11T16:04:17.000000Z",
+                "show_for_dp3": "0",
+                "image_subtype_images": []
+              },
+              {
+                "id": 5,
+                "image_id": "4",
+                "position": "1",
+                "start_year": "1450",
+                "end_year": "1820",
+                "name": "Engraving",
+                "created_at": null,
+                "updated_at": "2025-11-07T14:31:48.000000Z",
+                "show_for_dp3": "0",
+                "image_subtype_images": []
+              },
+              {
+                "id": 11,
+                "image_id": "4",
+                "position": "2",
+                "start_year": "1513",
+                "end_year": "1825",
+                "name": "Etching",
+                "created_at": "2025-05-29T19:56:19.000000Z",
+                "updated_at": "2025-11-07T14:32:00.000000Z",
+                "show_for_dp3": "0",
+                "image_subtype_images": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Photographic",
+    "position": "2",
+    "created_at": null,
+    "updated_at": "2026-05-29T18:37:54.000000Z",
+    "image_types": [
+      {
+        "id": 59,
+        "image_section_id": "8",
+        "position": "0",
+        "name": "Chromogenic",
+        "created_at": "2025-05-28T15:59:35.000000Z",
+        "updated_at": "2025-05-28T15:59:35.000000Z",
+        "images": [
+          {
+            "id": 163,
+            "image_type_id": "59",
+            "position": "0",
+            "start_year": "1942",
+            "end_year": "2025",
+            "image_url": null,
+            "name": "Chromogenic",
+            "alt_text": null,
+            "created_at": "2025-05-30T18:48:41.000000Z",
+            "updated_at": "2025-09-29T12:56:29.000000Z",
+            "overviews": [],
+            "magnifications": [],
+            "objects": [],
+            "surfaces": [],
+            "variations": [],
+            "subtypes": [
+              {
+                "id": 655,
+                "image_id": "163",
+                "position": "0",
+                "start_year": "1941",
+                "end_year": "2025",
+                "name": "Ansco Printon",
+                "created_at": "2025-05-30T19:32:09.000000Z",
+                "updated_at": "2025-11-07T15:23:36.000000Z",
+                "show_for_dp3": "0",
+                "image_subtype_images": []
+              },
+              {
+                "id": 659,
+                "image_id": "163",
+                "position": "0",
+                "start_year": "1941",
+                "end_year": "2025",
+                "name": "Digital Exposure",
+                "created_at": "2025-05-30T19:32:25.000000Z",
+                "updated_at": "2025-11-07T15:23:42.000000Z",
+                "show_for_dp3": "0",
+                "image_subtype_images": []
+              },
+              {
+                "id": 663,
+                "image_id": "163",
+                "position": "0",
+                "start_year": "1941",
+                "end_year": "2025",
+                "name": "Fujicolor",
+                "created_at": "2025-05-30T19:32:43.000000Z",
+                "updated_at": "2025-11-07T15:23:47.000000Z",
+                "show_for_dp3": "0",
+                "image_subtype_images": []
+              }
+            ]
+          },
+          {
+            "id": 167,
+            "image_type_id": "59",
+            "position": "0",
+            "start_year": "1942",
+            "end_year": "2025",
+            "image_url": null,
+            "name": "Chromogenic Film",
+            "alt_text": null,
+            "created_at": "2025-05-30T18:48:54.000000Z",
+            "updated_at": "2025-09-29T13:10:35.000000Z",
+            "overviews": [],
+            "magnifications": [],
+            "objects": [],
+            "surfaces": [],
+            "variations": [],
+            "subtypes": [
+              {
+                "id": 699,
+                "image_id": "167",
+                "position": "0",
+                "start_year": "1938",
+                "end_year": "1946",
+                "name": "Ansco Color Slide Film ca. 1945",
+                "created_at": "2025-05-30T19:36:23.000000Z",
+                "updated_at": "2025-11-07T15:26:10.000000Z",
+                "show_for_dp3": "0",
+                "image_subtype_images": []
+              },
+              {
+                "id": 703,
+                "image_id": "167",
+                "position": "0",
+                "start_year": "1941",
+                "end_year": "2013",
+                "name": "Anscochrome Slide Film",
+                "created_at": "2025-05-30T19:36:53.000000Z",
+                "updated_at": "2025-11-07T15:26:19.000000Z",
+                "show_for_dp3": "0",
+                "image_subtype_images": []
+              },
+              {
+                "id": 707,
+                "image_id": "167",
+                "position": "0",
+                "start_year": "1959",
+                "end_year": "1970",
+                "name": "Dynachrome Slide Film",
+                "created_at": "2025-05-30T19:37:12.000000Z",
+                "updated_at": "2025-11-07T15:26:25.000000Z",
+                "show_for_dp3": "0",
+                "image_subtype_images": []
+              }
+            ]
+          },
+          {
+            "id": 9001,
+            "image_type_id": "59",
+            "position": "2",
+            "start_year": "1942",
+            "end_year": "2025",
+            "image_url": null,
+            "name": "Invented Test Process",
+            "alt_text": null,
+            "created_at": "2025-05-30T18:48:41.000000Z",
+            "updated_at": "2025-09-29T12:56:29.000000Z",
+            "overviews": [],
+            "magnifications": [],
+            "objects": [],
+            "surfaces": [],
+            "variations": [],
+            "subtypes": [
+              {
+                "id": 9101,
+                "image_id": "9001",
+                "position": "0",
+                "start_year": "1941",
+                "end_year": "2025",
+                "name": "Invented specimen",
+                "created_at": "2025-05-30T19:32:09.000000Z",
+                "updated_at": "2025-11-07T15:23:36.000000Z",
+                "show_for_dp3": "0",
+                "image_subtype_images": []
+              },
+              {
+                "id": 9102,
+                "image_id": "9001",
+                "position": "1",
+                "start_year": "1941",
+                "end_year": "2025",
+                "name": "invented  specimen ",
+                "created_at": "2025-05-30T19:32:09.000000Z",
+                "updated_at": "2025-11-07T15:23:36.000000Z",
+                "show_for_dp3": "0",
+                "image_subtype_images": []
+              }
+            ]
+          },
+          {
+            "id": 9003,
+            "image_type_id": "59",
+            "position": "2",
+            "start_year": "1942",
+            "end_year": "2025",
+            "image_url": null,
+            "name": "Invented Process Without Specimens",
+            "alt_text": null,
+            "created_at": "2025-05-30T18:48:41.000000Z",
+            "updated_at": "2025-09-29T12:56:29.000000Z",
+            "overviews": [],
+            "magnifications": [],
+            "objects": [],
+            "surfaces": [],
+            "variations": [],
+            "subtypes": []
+          }
+        ]
+      },
+      {
+        "id": 79,
+        "image_section_id": "8",
+        "position": "0",
+        "name": "Dye Imbibition",
+        "created_at": "2025-05-28T16:01:03.000000Z",
+        "updated_at": "2025-05-28T16:01:03.000000Z",
+        "images": [
+          {
+            "id": 147,
+            "image_type_id": "79",
+            "position": "0",
+            "start_year": "1945",
+            "end_year": "1990",
+            "image_url": null,
+            "name": "Dry Imbibition",
+            "alt_text": null,
+            "created_at": "2025-05-30T18:44:07.000000Z",
+            "updated_at": "2025-10-17T17:03:17.000000Z",
+            "overviews": [],
+            "magnifications": [],
+            "objects": [],
+            "surfaces": [],
+            "variations": [],
+            "subtypes": [
+              {
+                "id": 563,
+                "image_id": "147",
+                "position": "0",
+                "start_year": "1946",
+                "end_year": "1990",
+                "name": "Dye Transfer",
+                "created_at": "2025-05-30T18:44:22.000000Z",
+                "updated_at": "2025-11-07T15:15:13.000000Z",
+                "show_for_dp3": "0",
+                "image_subtype_images": []
+              },
+              {
+                "id": 567,
+                "image_id": "147",
+                "position": "0",
+                "start_year": "1946",
+                "end_year": "1990",
+                "name": "Dye Transfer, F Surface",
+                "created_at": "2025-05-30T18:44:39.000000Z",
+                "updated_at": "2025-11-07T15:15:25.000000Z",
+                "show_for_dp3": "0",
+                "image_subtype_images": []
+              },
+              {
+                "id": 571,
+                "image_id": "147",
+                "position": "0",
+                "start_year": "1946",
+                "end_year": "1990",
+                "name": "Dye Transfer, G Surface",
+                "created_at": "2025-05-30T18:44:56.000000Z",
+                "updated_at": "2025-11-07T15:15:28.000000Z",
+                "show_for_dp3": "0",
+                "image_subtype_images": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "name": "Digital",
+    "position": "3",
+    "created_at": "2025-05-28T14:45:06.000000Z",
+    "updated_at": "2026-05-29T18:37:54.000000Z",
+    "image_types": [
+      {
+        "id": 143,
+        "image_section_id": "15",
+        "position": "0",
+        "name": "Inkjet",
+        "created_at": "2025-05-28T16:07:05.000000Z",
+        "updated_at": "2025-05-28T16:07:05.000000Z",
+        "images": [
+          {
+            "id": 43,
+            "image_type_id": "143",
+            "position": "0",
+            "start_year": "1990",
+            "end_year": "2025",
+            "image_url": null,
+            "name": "Continuous Inkjet",
+            "alt_text": null,
+            "created_at": "2025-05-29T19:38:04.000000Z",
+            "updated_at": "2025-09-29T13:14:17.000000Z",
+            "overviews": [],
+            "magnifications": [],
+            "objects": [],
+            "surfaces": [],
+            "variations": [],
+            "subtypes": [
+              {
+                "id": 151,
+                "image_id": "43",
+                "position": "0",
+                "start_year": "1990",
+                "end_year": "2025",
+                "name": "Dye on Uncoated, Matte Fine Art",
+                "created_at": "2025-05-29T20:22:56.000000Z",
+                "updated_at": "2025-11-07T14:38:59.000000Z",
+                "show_for_dp3": "0",
+                "image_subtype_images": []
+              }
+            ]
+          },
+          {
+            "id": 47,
+            "image_type_id": "143",
+            "position": "0",
+            "start_year": "1990",
+            "end_year": "2025",
+            "image_url": null,
+            "name": "Inkjet",
+            "alt_text": null,
+            "created_at": "2025-05-29T19:38:15.000000Z",
+            "updated_at": "2025-09-29T13:14:44.000000Z",
+            "overviews": [],
+            "magnifications": [],
+            "objects": [],
+            "surfaces": [],
+            "variations": [],
+            "subtypes": [
+              {
+                "id": 155,
+                "image_id": "47",
+                "position": "0",
+                "start_year": "1990",
+                "end_year": "2025",
+                "name": "Dye on Porous, Glossy, RC",
+                "created_at": "2025-05-29T20:23:15.000000Z",
+                "updated_at": "2026-05-18T14:05:53.000000Z",
+                "show_for_dp3": "0",
+                "image_subtype_images": []
+              },
+              {
+                "id": 159,
+                "image_id": "47",
+                "position": "1",
+                "start_year": "1990",
+                "end_year": "2025",
+                "name": "Dye on Porous, Matte",
+                "created_at": "2025-05-29T20:23:36.000000Z",
+                "updated_at": "2026-05-18T14:05:53.000000Z",
+                "show_for_dp3": "0",
+                "image_subtype_images": []
+              },
+              {
+                "id": 163,
+                "image_id": "47",
+                "position": "2",
+                "start_year": "1990",
+                "end_year": "2025",
+                "name": "Pigment on Porous, Glossy, Baryta",
+                "created_at": "2025-05-29T20:24:22.000000Z",
+                "updated_at": "2026-05-18T14:05:53.000000Z",
+                "show_for_dp3": "0",
+                "image_subtype_images": []
+              }
+            ]
+          },
+          {
+            "id": 51,
+            "image_type_id": "143",
+            "position": "0",
+            "start_year": "1990",
+            "end_year": "2025",
+            "image_url": null,
+            "name": "Solid Inkjet",
+            "alt_text": null,
+            "created_at": "2025-05-29T19:38:30.000000Z",
+            "updated_at": "2025-09-29T13:15:12.000000Z",
+            "overviews": [],
+            "magnifications": [],
+            "objects": [],
+            "surfaces": [],
+            "variations": [],
+            "subtypes": [
+              {
+                "id": 183,
+                "image_id": "51",
+                "position": "0",
+                "start_year": "1990",
+                "end_year": "2025",
+                "name": "Dye on Uncoated, Office Paper",
+                "created_at": "2025-05-29T20:26:34.000000Z",
+                "updated_at": "2025-11-07T14:38:42.000000Z",
+                "show_for_dp3": "0",
+                "image_subtype_images": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]
