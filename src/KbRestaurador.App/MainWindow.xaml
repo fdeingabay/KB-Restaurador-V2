@@ -1,0 +1,7 @@
+<Window x:Class="KbRestaurador.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="KB Restaurador" Height="720" Width="1200">
+    <Grid>
+    </Grid>
+</Window>
