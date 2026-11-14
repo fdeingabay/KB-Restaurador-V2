@@ -8,9 +8,9 @@ El museo tiene un acervo fotográfico numeroso por inventariar. Para cada obra h
 
 El restaurador hace ese trabajo con su experiencia y con el *Graphics Atlas* del Image Permanence
 Institute (IPI/RIT), que usa como referencia autorizada. El Atlas describe 42 procesos y publica
-los datos de 219 especímenes caracterizados en once facetas (tipo de objeto, formato, época,
-asunto, soporte, color/tono, deterioro, brillo, textura, estructura de imagen y estructura de
-capas).
+232 especímenes, caracterizados en nueve facetas (soporte, color/tono, deterioro, brillo, defectos
+de superficie, estructura de imagen, indicadores bajo magnificación, estructura de capas y
+estructura de capas texturada; relevado el 2026-11-14).
 
 El problema no es que falte información, sino que **no está en forma de decisión**. Los datos del
 Atlas dicen qué valores se observaron en cada espécimen, pero no distinguen lo típico de lo
@@ -43,7 +43,7 @@ sus dictámenes, y por qué no cuando no lo hace.
 ## Objetivos
 
 - **Validar el esquema**: saber, con el conjunto de control, si las afirmaciones típico / posible /
-  excluyente sobre las once facetas reproducen los dictámenes del restaurador.
+  excluyente sobre las nueve facetas reproducen los dictámenes del restaurador.
   **Criterio de éxito del MVP:** con un conjunto de control de al menos **20 obras**, con al menos
   una obra de cada proceso marcado como presente en el acervo (RF-21), y el umbral que el
   restaurador acordó al empezar (D-04; **80 %** si no fijó otro), al ejecutarlo contra la base hay
@@ -62,54 +62,64 @@ sus dictámenes, y por qué no cuando no lo hace.
 
 ### Ingesta
 
-- **RF-01** — El sistema debe descubrir el catálogo de procesos desde `/identification/`, obteniendo
-  nombre y `process_id` de cada uno, sin lista embebida en el código.
-- **RF-02** — El sistema debe, para cada proceso, resolver vía `/change_process_idpage/` el nombre
-  de su grupo y sus especímenes con Id y nombre.
-- **RF-03** — El sistema debe descargar la matriz completa de vectores de característica desde
-  `/json_process_keyword_list/`.
+- **RF-01** — El sistema debe descubrir las facetas y sus valores desde `api/images/filters`,
+  obteniendo de cada faceta su id y nombre, y de cada valor su id y nombre, sin lista embebida
+  en el código (salvo los nombres en español de RF-13).
+- **RF-02** — El sistema debe descubrir el catálogo desde `api/images/sections/with-relations`:
+  cada proceso con su id, nombre, sección y tipo, y sus especímenes con id y nombre, sin lista
+  embebida en el código.
+- **RF-03** — El sistema debe armar la matriz pidiendo, para cada valor de cada faceta,
+  `api/images/process-search?items=<id del valor>`, y registrar qué especímenes tienen ese
+  valor.
 - **RF-04** — El sistema debe registrar la ingesta como una **instantánea identificada**:
   fecha, URL y hash de cada recurso descargado.
 - **RF-05** — El sistema debe vincular cada dato importado con la instantánea de la que salió.
 - **RF-06** — El sistema debe reanudar una ingesta interrumpida sin volver a descargar los
   recursos ya obtenidos.
 - **RF-07** — El sistema debe mostrar, después de cada pedido de la ingesta, la cantidad de
-  recursos descargados y, una vez conocido el catálogo, el total a descargar.
+  recursos descargados y, una vez conocidas las facetas, el total a descargar.
+- **RF-34** — El sistema debe interrumpir la ingesta, con un mensaje que nombre el dato, si
+  `filters` trae una faceta que no está en la tabla de RF-13 o si una búsqueda de RF-03 nombra
+  un espécimen que no está en el catálogo de RF-02; en los dos casos no queda ninguna
+  instantánea completa.
 
-### Normalización
+### Vocabulario
 
-- **RF-08** — El sistema debe parsear los vectores de característica de forma robusta frente a la
-  suciedad comprobada en la matriz: comas dentro de los valores, comas URL-encodeadas y espacios
-  sobrantes alrededor de los separadores. El parseo no debe perder ni inventar valores, y no
-  corrige capitalización, espacios internos ni typos: esas variantes las resuelven RF-09 a RF-11.
-- **RF-09** — El sistema debe detectar, dentro de cada faceta de la matriz JSON, **grupos** de
-  valores que pueden ser variantes de un mismo valor (p. ej. `Brwon`, `black` / `Black`,
-  `Applied Color` / `Applied color`). Dos valores quedan en el mismo grupo si coinciden
-  ignorando mayúsculas y todos los espacios, o si su distancia de Levenshtein es de 2 o menos;
-  un grupo reúne todos los valores conectados por esa relación.
-- **RF-10** — El sistema debe presentarle cada grupo al restaurador para que elija el término
-  canónico y marque cuáles de los demás valores son variantes suyas. Nada se fusiona sin su
-  elección; los valores no marcados, o todos si rechaza el grupo, quedan como distintos.
-- **RF-11** — El sistema debe registrar como alias del término canónico los valores marcados
-  como variantes.
+- **RF-08 a RF-11** — *Eliminado en la revisión del 2026-11-14: el Atlas
+  nuevo publica un vocabulario cerrado, con un id por valor, sin vectores de texto ni variantes
+  que arbitrar.*
 - **RF-12** — El sistema debe permitir cargar y modificar, de forma opcional, un término en
-  español para cada término canónico.
+  español para cada valor del vocabulario.
+- **RF-33** — El sistema debe excluir del vocabulario de cada faceta el valor que el Atlas
+  llama `Unknown`: no aparece en la ficha, no se clasifica y no se puede elegir como
+  observación de una obra. Se registra en la instantánea como cualquier otro valor (RF-01), y
+  un espécimen que solo tiene `Unknown` en una faceta no suma a ningún valor de esa faceta.
 
 ### Curaduría
 
-- **RF-13** — El sistema debe definir las facetas en dos niveles: **observaciones** (color/tono,
-  deterioro, brillo, estructura de imagen, estructura de capas), que se miran en la obra, y
-  **contexto** (tipo de objeto, formato, época, asunto, soporte, textura de superficie), que
-  acotan el universo antes de recurrir al instrumental. La separación es de presentación: en la
-  regla de RF-29 todas las facetas cuentan por igual.
+- **RF-13** — El sistema debe presentar las facetas agrupadas en las tres vistas en que las
+  organiza el Atlas, en este orden: **objeto**, **superficie** y **magnificación**, cada una
+  con su nombre en español y el del Atlas, según esta tabla, por id de faceta. La agrupación es
+  de presentación: en la regla de RF-29 todas las facetas cuentan por igual.
+
+  | Vista | Id | Atlas | Español |
+  |---|---|---|---|
+  | Objeto | 31 | Primary Support | Soporte |
+  | Objeto | 35 | Image Color/Tone | Color/tono de la imagen |
+  | Objeto | 39 | Image Deterioration | Deterioro de la imagen |
+  | Superficie | 7 | Surface Sheen | Brillo de superficie |
+  | Superficie | 11 | Surface Defects | Defectos de superficie |
+  | Magnificación | 15 | Image Structure | Estructura de la imagen |
+  | Magnificación | 19 | Magnification Indicators | Indicadores bajo magnificación |
+  | Magnificación | 23 | Layer Structure | Estructura de capas |
+  | Magnificación | 27 | Layer Structure – Textured | Estructura de capas – texturada |
 - **RF-14** — El sistema debe proponer, para cada proceso, un **borrador** del rango de cada
-  faceta, agregando los vectores de sus especímenes.
+  faceta, agregando los valores de sus especímenes.
 - **RF-15** — El sistema debe indicar, para cada valor del vocabulario de la faceta, en cuántos
   de los especímenes del proceso aparece (N de M; 0 de M si no está en el borrador). Un espécimen
-  cuenta para un término canónico si tiene ese término o cualquiera de sus alias, y cuenta una
-  sola vez aunque tenga varios.
+  cuenta para un valor si tiene ese valor.
 - **RF-16** — El sistema debe permitir clasificar, para cada proceso, cada valor del
-  vocabulario canónico de cada faceta, esté o no en su borrador, como **típico** (lo que se
+  vocabulario de cada faceta, esté o no en su borrador, como **típico** (lo que se
   espera del proceso), **posible** (ocurre, pero no es característico), **excluyente** (es
   incompatible con el proceso y lo descarta) o **sin datos** (no determinado). Ningún par pasa a
   excluyente si el restaurador no lo clasifica así.
@@ -117,9 +127,9 @@ sus dictámenes, y por qué no cuando no lo hace.
   ya clasificado; pasarlo a **sin datos** retira la afirmación.
 - **RF-18** — El sistema debe permitir clasificar los pares de un proceso en forma parcial, sin
   obligar a recorrerlos todos de una vez; los pares no clasificados figuran como **sin datos**.
-- **RF-19** — El sistema debe exigir fuente en toda afirmación: URL del Atlas con su instantánea, o
-  "criterio del restaurador" con justificación opcional. No se puede guardar una afirmación sin
-  fuente.
+- **RF-19** — El sistema debe exigir fuente en toda afirmación: **Atlas**, que registra la
+  instantánea y la URL del recurso `process-search` del valor clasificado, o **criterio del
+  restaurador**, con justificación opcional. No se puede guardar una afirmación sin fuente.
 - **RF-20** — El sistema debe mostrar por proceso su cobertura: cantidad de especímenes, cantidad
   de afirmaciones cargadas y cantidad de facetas sin datos, como señal explícita de confianza.
   Cuenta como afirmación cada par clasificado como típico, posible o excluyente; una faceta está
@@ -137,17 +147,17 @@ sus dictámenes, y por qué no cuando no lo hace.
 
 - **RF-25** — El sistema debe permitir cargar, por formulario y obra por obra, un **conjunto de
   control**: obras que el restaurador ya dictaminó, cada una con el proceso que él determinó y
-  sus observaciones por faceta, elegidas del vocabulario canónico, con uno o más valores en cada
+  sus observaciones por faceta, elegidas del vocabulario, con uno o más valores en cada
   faceta observada y la posibilidad de dejar facetas sin observar.
 - **RF-26** — El sistema debe rechazar el guardado de una obra sin proceso dictaminado, sin
-  ningún valor observado o con algún valor fuera del vocabulario canónico.
+  ningún valor observado o con algún valor fuera del vocabulario.
 - **RF-27** — El sistema debe permitir editar los valores y el proceso dictaminado de una obra
   del conjunto de control, con las mismas reglas de RF-26.
 - **RF-28** — El sistema debe permitir borrar una obra del conjunto de control.
 - **RF-29** — El sistema debe ejecutar el conjunto de control contra la base y reportar, obra por
   obra, uno de tres resultados, según esta regla:
   1. **Descarte.** Un proceso queda descartado si alguno de los valores observados en la obra es
-     **excluyente** para él, en cualquier faceta (observación o contexto). Solo lo excluyente
+     **excluyente** para él, en cualquier faceta de cualquier vista. Solo lo excluyente
      descarta: un valor típico, posible o sin datos no descarta. Una faceta no observada en la
      obra no interviene.
   2. **Orden.** Los procesos no descartados se ordenan por la cantidad de valores observados en
@@ -166,9 +176,10 @@ sus dictámenes, y por qué no cuando no lo hace.
 
 ### Atribución
 
-- **RF-32** — El sistema debe mostrar en la pantalla principal el aviso de copyright
-  `©2026 Image Permanence Institute (IPI)`, tal como lo publica el sitio, y la URL de la fuente,
-  `http://graphicsatlas.org`.
+- **RF-32** — El sistema debe mostrar en la pantalla principal la fuente, `Graphics Atlas —
+  Image Permanence Institute (IPI)`, el aviso de copyright tal como lo publica el sitio,
+  `Copyright © Rochester Institute of Technology. All Rights Reserved.`, y la URL de la fuente,
+  `https://www.rit.edu/ipi/graphicsatlas/`.
 
 ---
 
@@ -184,16 +195,16 @@ sus dictámenes, y por qué no cuando no lo hace.
 - **RNF-04** — El **100 %** de los datos está en **1** carpeta local junto al ejecutable;
   copiarla respalda todo y copiarla de vuelta lo restaura.
 - **RNF-05** — Trabajo incremental y durable: un cierre abrupto pierde **0 datos guardados** por
-  el restaurador (afirmaciones, decisiones sobre variantes, términos en español, marcas de
+  el restaurador (afirmaciones, términos en español, marcas de
   acervo y obras del conjunto de control); solo puede perderse la edición en curso.
 - **RNF-06** — Sin telemetría ni envío de datos a terceros: **0** conexiones salientes fuera de la
-  ingesta; durante la ingesta, el **100 %** de los pedidos van a las tres rutas de D-01 en
-  `graphicsatlas.org` (`/identification/`, `/change_process_idpage/` y
-  `/json_process_keyword_list/`).
-- **RNF-07** — El **100 %** de los textos de la interfaz en español. Cada valor del vocabulario
-  se muestra con su término en inglés tal como lo usa el Atlas y, si el restaurador lo cargó
-  (RF-12), con su término en español; **0** términos en español que no haya cargado el
-  restaurador.
+  ingesta; durante la ingesta, el **100 %** de los pedidos van a los tres recursos de D-01 bajo
+  `https://www.rit.edu/ipi/graphicsatlas/api/images/` (`filters`, `sections/with-relations` y
+  `process-search`).
+- **RNF-07** — El **100 %** de los textos de la interfaz en español, incluidos los nombres de
+  las facetas (RF-13). Cada valor del vocabulario se muestra con su término en inglés tal como
+  lo usa el Atlas y, si el restaurador lo cargó (RF-12), con su término en español; **0**
+  valores del vocabulario con un término en español que no haya cargado el restaurador.
 - **RNF-08** — Buscar un proceso, abrir su ficha y guardar una afirmación responden en
   **< 500 ms p95**.
 - **RNF-09** — La ingesta hace los pedidos al Atlas de a uno, con al menos **1 s** entre
@@ -205,87 +216,76 @@ sus dictámenes, y por qué no cuando no lo hace.
 
 ### Ingesta
 
-- **AC-01 (RF-01):** Dado un recurso `/identification/` de prueba que incluye un proceso que no
-  existe en el Atlas, cuando se descubre el catálogo, entonces ese proceso aparece con su nombre
-  y su `process_id`, y la cantidad de procesos registrados es igual a la cantidad listada en el
-  recurso.
-- **AC-02 (RF-02):** Dado una instantánea ingestada, cuando se compara cada proceso con su recurso
-  `/change_process_idpage/` guardado, entonces su grupo y su lista de especímenes (Id y nombre)
-  coinciden exactamente, con **0 especímenes faltantes o sobrantes**.
-- **AC-03 (RF-03):** Dado una instantánea ingestada, cuando se compara la matriz registrada con el
-  recurso `/json_process_keyword_list/` guardado, entonces cada entrada del recurso está
-  registrada, con **0 entradas faltantes o sobrantes**.
+- **AC-01 (RF-01):** Dado un recurso `filters` de prueba que incluye un valor que no existe en
+  el Atlas, cuando se ingesta, entonces ese valor queda registrado en su faceta con su id y su
+  nombre, y la cantidad de valores registrados de cada faceta es igual a la del recurso.
+- **AC-02 (RF-02):** Dado un recurso `sections/with-relations` de prueba que incluye un proceso
+  que no existe en el Atlas, cuando se ingesta, entonces ese proceso queda registrado con su
+  sección, su tipo y sus especímenes (id y nombre), con **0 procesos ni especímenes faltantes
+  o sobrantes** respecto del recurso.
+- **AC-03 (RF-03):** Dado una instantánea ingestada, cuando se compara, para cada valor, la
+  lista de especímenes registrados con ese valor con su recurso `process-search` guardado,
+  entonces coinciden exactamente, con **0 faltantes o sobrantes**.
 - **AC-04 (RF-04):** Dado un armador sin ninguna instantánea cargada y con acceso a la red
   (D-02), cuando el restaurador inicia la ingesta con una sola acción desde la interfaz, entonces
   la ingesta termina sin ninguna otra intervención, y queda registrada una instantánea con su
   fecha y, para cada recurso descargado, su URL y su hash; el hash registrado de cada recurso
   coincide con el del archivo guardado en la carpeta de datos.
 - **AC-05 (RF-05):** Dado una instantánea ingestada, cuando se consulta en la base cada dato
-  importado (proceso, grupo, espécimen y entrada de la matriz), entonces cada uno remite a una
-  instantánea registrada, con **0 datos importados sin instantánea**.
+  importado (faceta, valor, proceso, espécimen y entrada de la matriz), entonces cada uno remite
+  a una instantánea registrada, con **0 datos importados sin instantánea**.
 - **AC-06 (RF-06, RF-07):** Dado una ingesta interrumpida después de descargar N recursos,
   cuando el restaurador la vuelve a iniciar, entonces el progreso arranca en N, no se vuelve a
   pedir ninguno de esos N recursos, y después de cada pedido el contador de descargados aumenta
   en 1.
 - **AC-07 (RF-07):** Dado una ingesta iniciada sin ninguna instantánea previa, cuando termina de
-  descargarse el catálogo, entonces el progreso muestra un total a descargar, y al terminar la
+  descargarse `filters`, entonces el progreso muestra un total a descargar, y al terminar la
   ingesta la cantidad de recursos descargados es igual a ese total.
+- **AC-52 (RF-34):** Dado un recurso `filters` de prueba con una faceta que no está en la tabla
+  de RF-13, cuando se ingesta, entonces la ingesta se interrumpe con un mensaje que nombra esa
+  faceta y no queda ninguna instantánea completa.
+- **AC-53 (RF-34):** Dado un recurso `process-search` de prueba que nombra un espécimen que no
+  está en el catálogo, cuando se ingesta, entonces la ingesta se interrumpe con un mensaje que
+  nombra ese espécimen y no queda ninguna instantánea completa.
 
-### Normalización
+### Vocabulario
 
-- **AC-08 (RF-08):** Dado vectores reales de la instantánea que presentan cada caso de suciedad de
-  RF-08 (coma dentro de un valor, coma URL-encodeada y espacios sobrantes alrededor de un
-  separador), cada uno con su lista de valores esperada escrita a mano, cuando se parsean,
-  entonces la lista obtenida coincide exactamente con la esperada en cantidad, orden y texto:
-  **0 valores perdidos, 0 inventados**.
-- **AC-09 (RF-08):** Dado un vector con un valor con capitalización distinta de otro, uno con un
-  espacio interno doble y uno con un typo, cuando se parsea, entonces esos tres valores quedan
-  con el mismo texto que en la matriz.
-- **AC-10 (RF-09, RF-10):** Dado una matriz con `Brown` y `Brwon`, `black` y `Black`, y
-  `Applied Color` y `Applied color` en la misma faceta, cuando se ejecuta la detección de
-  variantes, entonces cada par queda dentro de un mismo grupo propuesto y ningún valor se
-  fusiona hasta que el restaurador elige el término canónico.
-- **AC-11 (RF-10):** Dado el grupo propuesto de `Brown` / `Brwon`, cuando el restaurador lo
-  rechaza, entonces ambos figuran como valores distintos en la ficha de los procesos que los
-  tienen.
-- **AC-12 (RF-10, RF-11):** Dado un grupo propuesto con tres valores `A`, `B` y `C`, cuando el
-  restaurador elige `A` como canónico y marca solo `B` como variante, entonces `B` queda
-  registrado como alias de `A`, y `C` sigue apareciendo en la ficha como un valor distinto.
-- **AC-13 (RF-09):** Dado tres valores `A`, `B` y `C` de una misma faceta, con `A`≈`B`,
-  `B`≈`C`, y `A` y `C` a distancia de Levenshtein mayor que 2, cuando se ejecuta la detección de
-  variantes, entonces los tres aparecen en un solo grupo.
-- **AC-14 (RF-10, RF-11):** Dado la matriz JSON con la suciedad descrita en RF-08 y sus variantes
-  ya resueltas por el restaurador, cuando abre la ficha de cualquier proceso, entonces cada
-  valor aparece una sola vez, con su término canónico, y quedan **0 variantes sin mapear**.
-- **AC-15 (RF-12, RNF-07):** Dado un término canónico con término en español cargado y otro sin
+- **AC-08 a AC-14** — *Eliminado en la revisión del 2026-11-14: el Atlas
+  nuevo publica un vocabulario cerrado, con un id por valor, sin vectores de texto ni variantes
+  que arbitrar.*
+- **AC-15 (RF-12, RNF-07):** Dado un valor del vocabulario con término en español cargado y otro sin
   él, cuando el restaurador recorre las pantallas, entonces todos los textos de la interfaz
   están en español, el primer valor se muestra con su término en español y en inglés, y el
   segundo solo en inglés, tal como figura en el Atlas.
-- **AC-16 (RF-12):** Dado un término canónico con término en español cargado, cuando el
+- **AC-16 (RF-12):** Dado un valor del vocabulario con término en español cargado, cuando el
   restaurador lo modifica, cierra y reabre la aplicación, entonces se muestra el término nuevo y
   no el anterior.
+- **AC-51 (RF-33):** Dado una instantánea con `Unknown` en una faceta y especímenes que lo
+  tienen, cuando se abre la ficha de su proceso y el formulario de una obra, entonces `Unknown`
+  no aparece en esa faceta en ninguno de los dos, y está registrado en la instantánea con sus
+  especímenes.
 
 ### Curaduría
 
 - **AC-17 (RF-13):** Dado una instantánea ingestada, cuando el restaurador abre la ficha de un
-  proceso, entonces las facetas aparecen separadas en observaciones (color/tono, deterioro,
-  brillo, estructura de imagen, estructura de capas) y contexto (tipo de objeto, formato, época,
-  asunto, soporte, textura de superficie).
+  proceso, entonces cada una de las 9 facetas de la instantánea aparece una sola vez, dentro de
+  la vista a la que la asigna el Atlas, con su nombre en español y el del Atlas según la tabla
+  de RF-13, y las vistas aparecen en el orden objeto, superficie, magnificación.
 - **AC-18 (RF-14, RF-15):** Dado un proceso con M especímenes en la matriz, cuando se abre su
   ficha, entonces cada faceta muestra todos los valores de su vocabulario, cada uno con N de M,
   donde N es la cantidad de esos especímenes que lo tienen, y los valores con N > 0 son
   exactamente la unión de los valores de sus especímenes (el borrador; p. ej. M = 31 en Silver
   Gelatin, M = 1 en Bromoil).
-- **AC-19 (RF-15):** Dado un proceso con un espécimen que tiene `Black`, otro que tiene `black`
-  y otro que tiene los dos, con `Black` elegido como canónico y `black` como su alias, cuando se
-  abre su ficha, entonces `Black` indica 3 de M y `black` no aparece como valor aparte.
+- **AC-19** — *Eliminado en la revisión del 2026-11-14: el Atlas
+  nuevo publica un vocabulario cerrado, con un id por valor, sin vectores de texto ni variantes
+  que arbitrar.*
 - **AC-20 (RF-14, RF-16):** Dado una instantánea recién ingestada y ninguna afirmación cargada,
   cuando se abre la ficha de cualquier proceso, entonces hay **0 pares excluyentes**,
   incluidos los valores que ningún espécimen del proceso tiene.
-- **AC-21 (RF-16):** Dado una base con X pares excluyentes, cuando se resuelve un grupo de
-  variantes o se ejecuta el conjunto de control, entonces la base sigue teniendo exactamente X
+- **AC-21 (RF-16):** Dado una base con X pares excluyentes, cuando se ejecuta el conjunto de
+  control, entonces la base sigue teniendo exactamente X
   pares excluyentes.
-- **AC-22 (RF-16):** Dado un proceso y un valor del vocabulario canónico que ninguno de sus
+- **AC-22 (RF-16):** Dado un proceso y un valor del vocabulario que ninguno de sus
   especímenes tiene, cuando se abre su ficha, entonces ese valor aparece en su faceta como
   "0 de M" y sin datos, y el restaurador puede clasificarlo como excluyente con fuente; al cerrar
   y reabrir, la clasificación se conserva.
@@ -297,12 +297,13 @@ sus dictámenes, y por qué no cuando no lo hace.
   estado y los demás figuran como sin datos.
 - **AC-25 (RF-19):** Dado una afirmación sin fuente, cuando el restaurador intenta guardarla,
   entonces el sistema no la guarda; en consecuencia, la base tiene **0 afirmaciones sin fuente**.
-- **AC-26 (RF-19):** Dado una afirmación con fuente "URL del Atlas" y su instantánea, y otra con
-  fuente "criterio del restaurador" sin justificación, cuando el restaurador las guarda, entonces
-  las dos quedan guardadas, cada una con su fuente.
+- **AC-26 (RF-19):** Dado una afirmación con fuente "Atlas" y otra con fuente "criterio del
+  restaurador" sin justificación, cuando el restaurador las guarda, entonces las dos quedan
+  guardadas, cada una con su fuente, y la primera remite a la instantánea y a la URL de un
+  recurso `process-search` registrado en ella para ese valor.
 - **AC-27 (RF-20):** Dado un proceso con E especímenes en la instantánea y A afirmaciones
-  cargadas, repartidas en F de las 11 facetas, cuando se muestra su cobertura, entonces muestra
-  E especímenes, A afirmaciones y 11 − F facetas sin datos.
+  cargadas, repartidas en F de las 9 facetas, cuando se muestra su cobertura, entonces muestra
+  E especímenes, A afirmaciones y 9 − F facetas sin datos.
 - **AC-28 (RF-21, RF-22):** Dado N procesos marcados como presentes en el acervo, cuando el
   restaurador activa el filtro, entonces la lista muestra exactamente esos N procesos.
 - **AC-29 (RF-21, RF-22):** Dado el filtro de acervo activo con N procesos, cuando el
@@ -318,12 +319,12 @@ sus dictámenes, y por qué no cuando no lo hace.
 
 ### Validación
 
-- **AC-33 (RF-25):** Dado el vocabulario canónico resuelto, cuando el restaurador carga una obra
+- **AC-33 (RF-25):** Dado una instantánea ingestada, cuando el restaurador carga una obra
   con valores en algunas facetas (y más de uno en alguna) y el proceso que dictaminó, y cierra y
   reabre la aplicación, entonces la obra conserva sus valores y su proceso.
 - **AC-34 (RF-26):** Dado el formulario de una obra de control, cuando el restaurador intenta
   guardarla sin proceso dictaminado, sin ningún valor observado o con un valor fuera del
-  vocabulario canónico, entonces, en cada uno de los tres casos, el sistema no la guarda.
+  vocabulario, entonces, en cada uno de los tres casos, el sistema no la guarda.
 - **AC-35 (RF-27):** Dado una obra de control guardada, cuando el restaurador cambia su
   proceso dictaminado y uno de sus valores, y cierra y reabre la aplicación, entonces la obra
   conserva los cambios.
@@ -331,9 +332,9 @@ sus dictámenes, y por qué no cuando no lo hace.
   entonces deja de figurar en el conjunto de control y no aparece en la siguiente ejecución.
 - **AC-37 (RF-29):** Dado una base y un conjunto de control de prueba con el resultado y el orden
   esperados de cada obra calculados a mano según la regla de RF-29, que cubren al menos: descarte
-  por un excluyente de observación y por uno de contexto, una obra con varios valores en una
-  faceta, una faceta no observada, un valor sin datos, un desempate por posibles, un empate en
-  el primer lugar y una obra sin ningún candidato, cuando se ejecuta el conjunto de control,
+  por un excluyente en una faceta de cada una de las tres vistas, una obra con varios valores en
+  una faceta, una faceta no observada, un valor sin datos, un desempate por posibles, un empate
+  en el primer lugar y una obra sin ningún candidato, cuando se ejecuta el conjunto de control,
   entonces cada obra obtiene exactamente el resultado y el orden esperados.
 - **AC-38 (RF-30):** Dado el conjunto de control de prueba de AC-37, cuando se ejecuta, entonces la
   explicación de cada obra cita, para cada proceso descartado, la afirmación excluyente que lo
@@ -347,8 +348,9 @@ sus dictámenes, y por qué no cuando no lo hace.
 ### Atribución
 
 - **AC-40 (RF-32):** Dado la aplicación recién abierta, cuando se muestra la pantalla principal,
-  entonces, sin ninguna acción del restaurador, se ven el aviso
-  `©2026 Image Permanence Institute (IPI)` y la URL `http://graphicsatlas.org`.
+  entonces, sin ninguna acción del restaurador, se ven la fuente `Graphics Atlas — Image
+  Permanence Institute (IPI)`, el aviso `Copyright © Rochester Institute of Technology. All
+  Rights Reserved.` y la URL `https://www.rit.edu/ipi/graphicsatlas/`.
 
 ### No funcionales
 
@@ -363,20 +365,20 @@ sus dictámenes, y por qué no cuando no lo hace.
 - **AC-43 (RNF-03):** Dado una instantánea ya ingestada, cuando se desconecta la red, entonces
   todas las funciones salvo la ingesta siguen disponibles.
 - **AC-44 (RNF-04):** Dado una instantánea ingestada y al menos un dato guardado de cada uno de
-  los cinco tipos de RNF-05, cuando se copia la carpeta de datos, junto con el `.exe`, a otra
+  los cuatro tipos de RNF-05, cuando se copia la carpeta de datos, junto con el `.exe`, a otra
   ubicación o máquina y se abre desde ahí, entonces están la instantánea y todos esos datos.
 - **AC-45 (RNF-04):** Dado una copia de respaldo de la carpeta de datos, cuando el restaurador
   hace cambios en la aplicación y después copia el respaldo de vuelta sobre la carpeta original,
   entonces al abrir la aplicación se ven los datos del respaldo y no los cambios posteriores.
-- **AC-46 (RNF-05):** Dado al menos un dato guardado de cada uno de los cinco tipos de RNF-05,
+- **AC-46 (RNF-05):** Dado al menos un dato guardado de cada uno de los cuatro tipos de RNF-05,
   cuando se corta la energía, entonces al reabrir se conservan todos (**0 datos guardados
   perdidos**).
 - **AC-47 (RNF-06):** Dado la aplicación en uso fuera de la ingesta, cuando se monitorea el
   tráfico de red, entonces hay **0 conexiones salientes**.
 - **AC-48 (RNF-06):** Dado una ingesta en curso, cuando se registran los pedidos que hace,
-  entonces el 100 % son a `/identification/`, `/change_process_idpage/` o
-  `/json_process_keyword_list/` de `graphicsatlas.org`, con **0 pedidos a otras rutas o
-  destinos** (imágenes, PDF, prosa).
+  entonces el 100 % son a `filters`, `sections/with-relations` o `process-search` bajo
+  `https://www.rit.edu/ipi/graphicsatlas/api/images/`, con **0 pedidos a otras rutas o
+  destinos** (imágenes, PDF, páginas HTML).
 - **AC-49 (RNF-08):** Dado una base completa (todos los pares proceso-valor de todos los procesos
   de la instantánea clasificados y un conjunto de control de al menos 20 obras cargado), cuando
   el restaurador busca un proceso, abre su ficha o guarda una afirmación, en la máquina del
@@ -393,9 +395,9 @@ No saca nada del alcance: indica qué terminar primero si el plazo no alcanza pa
 de durabilidad, portabilidad y red (RNF-01 a RNF-07), con sus criterios (AC-41 a AC-48), valen
 desde la primera tanda.
 
-1. **Base cargable**: ingesta con ritmo limitado, parseo, variantes, curaduría, reapertura en la
-   última ficha y atribución (RF-01 a RF-05, RF-08 a RF-19, RF-24, RF-32, RNF-09; AC-01 a AC-05,
-   AC-08 a AC-26, AC-31, AC-32, AC-40, AC-50).
+1. **Base cargable**: ingesta con ritmo limitado, términos en español, curaduría, reapertura en
+   la última ficha y atribución (RF-01 a RF-05, RF-12 a RF-19, RF-24, RF-32 a RF-34, RNF-09;
+   AC-01 a AC-05, AC-15 a AC-18, AC-20 a AC-26, AC-31, AC-32, AC-40, AC-50 a AC-53).
 2. **Medición**: conjunto de control, regla de decisión, explicaciones y resumen (RF-25 a RF-31;
    AC-33 a AC-39). Es la pregunta que el MVP existe para responder: si el plazo aprieta, esta
    tanda va antes que la tercera.
@@ -419,9 +421,11 @@ desde la primera tanda.
   control de acceso: no hay otros usuarios cuyos datos aislar.
 - **Que la herramienta modifique el Atlas o interactúe con IPI.** La relación con la fuente es de
   lectura, en un sentido, y por instantáneas.
-- **Contenido del Atlas más allá del catálogo y la matriz**: la prosa de las fichas de proceso
-  (fechas de uso, nombres alternativos, características clave, `What to look for`), las guías
-  visuales en PDF y sus láminas de referencia, y las imágenes de ejemplo.
+- **Contenido del Atlas más allá de las facetas, el catálogo y la matriz**: la prosa de las
+  fichas de proceso (fechas de uso, nombres alternativos, características clave, `What to look
+  for`), las guías visuales en PDF y sus láminas de referencia, y las imágenes de ejemplo. La
+  prosa que llega dentro del recurso del catálogo queda solo en el recurso crudo de la
+  instantánea (RF-04).
 - **Fuentes distintas del Atlas** (bibliografía, colecciones de referencia de otros museos), y la
   conciliación entre varias fuentes.
 - **Reingesta.** Cada base tiene una sola instantánea: una vez completa la ingesta, no se inicia
@@ -433,10 +437,10 @@ desde la primera tanda.
 - **Orden de observación recomendado.**
 - **Validación estructural** automática de la base.
 - **Historial de cambios** por afirmación.
-- **Revertir una decisión sobre variantes.** Elegir el canónico y marcar los alias es definitivo.
-- **Agregar valores al vocabulario** que no estén en la matriz del Atlas. El vocabulario canónico
-  sale solo de la matriz (RF-09 a RF-11); una observación sin término en el vocabulario no se
-  puede cargar.
+- **Agregar valores al vocabulario** que no estén en el Atlas. El vocabulario sale solo de las
+  facetas del Atlas (RF-01); una observación sin término en el vocabulario no se puede cargar.
+- **Facetas que el Atlas no publica** (tipo de objeto, formato, época, asunto), y los años de
+  cada espécimen como faceta.
 - **Carga masiva o importación del conjunto de control** (CSV, planilla). La carga es solo por
   formulario (RF-25).
 - **Exportar o imprimir los reportes** de una ejecución del conjunto de control.
@@ -451,44 +455,48 @@ desde la primera tanda.
 
 ### Riesgos
 
-- **R-01** — Riesgo: **La fuente desaparece o cambia.** El Atlas responde solo por HTTP y su
-  sucesión es incierta. → mitigación: instantánea versionada en vez de dependencia en vivo;
-  operación sin red (`RNF-03`).
-- **R-02** — Riesgo: **Datos sucios.** El parseo ingenuo pierde o inventa valores
-  silenciosamente. → mitigación: parseo robusto especificado contra los casos reales (`RF-08`);
-  el restaurador arbitra las variantes (`RF-09`–`RF-11`).
+- **R-01** — Riesgo: **La fuente desaparece o cambia.** El Atlas ya migró una vez (de
+  `graphicsatlas.org` a `rit.edu`, en 2026, con otra estructura) y su API no está documentada
+  como pública, así que puede volver a cambiar sin aviso. → mitigación: instantánea versionada
+  en vez de dependencia en vivo; operación sin red (`RNF-03`).
+- **R-02** — *Eliminado en la revisión del 2026-11-14: el Atlas
+  nuevo publica un vocabulario cerrado, con un id por valor, sin vectores de texto ni variantes
+  que arbitrar.*
 - **R-03** — Riesgo: **Cobertura desigual.** Procesos con un solo espécimen producen rangos
   artificialmente estrechos que parecen conocimiento. → mitigación: cobertura visible por proceso
   (`RF-20`); distinción explícita entre excluyente y sin datos (`RF-16`).
 - **R-04** — Riesgo: **El esfuerzo de carga se abandona** antes de que el conjunto de control sea
   significativo. → mitigación: priorizar por acervo (`RF-21`, `RF-22`); borradores precargados
   para no arrancar de una pantalla en blanco (`RF-14`).
-- **R-05** — Riesgo: **El esquema no alcanza.** Las once facetas podrían no bastar para
-  discriminar casos reales. → mitigación: el criterio de éxito del MVP (Objetivos) lo detecta
+- **R-05** — Riesgo: **El esquema no alcanza.** Las nueve facetas del Atlas podrían no bastar
+  para discriminar casos reales; el Atlas nuevo ya no publica tipo de objeto, formato, época ni
+  asunto. → mitigación: el criterio de éxito del MVP (Objetivos) lo detecta
   mientras cambiar el esquema todavía es barato.
 - **R-06** — Riesgo: **La base termina reflejando el Atlas y no al restaurador.** → mitigación: lo
   excluyente no se puede importar: solo él lo puede cargar (`RF-16`, `RF-19`).
-- **R-07** — Riesgo: **IPI no autoriza la descarga automatizada o el uso de los datos.** El sitio
-  publica solo "©2026 Image Permanence Institute (IPI)", sin términos de uso ni licencia
-  explícitos (revisado el 2026-10-14). → mitigación: pedir el permiso antes de construir la
-  ingesta (`D-07`); limitar lo descargado al catálogo y la matriz, sin imágenes ni prosa (ver
-  Fuera de Alcance); uso interno del museo, sin redistribución; atribución visible (`RF-32`).
-- **R-08** — Riesgo: **Grupos de variantes demasiado grandes.** Con distancia ≤ 2 y grupos
-  encadenados (`RF-09`), los valores cortos de una faceta pueden quedar en un único grupo grande,
-  difícil de arbitrar. → mitigación: el restaurador marca solo las variantes reales y el resto
-  queda como valores distintos (`RF-10`); si pasa con los datos reales, se revisa la regla de
-  `RF-09` antes de implementarla.
+- **R-07** — Riesgo: **IPI no autoriza la descarga automatizada o el uso de los datos.** El
+  sitio publica `Copyright © Rochester Institute of Technology. All Rights Reserved.`, sin
+  términos de uso propios del Atlas ni licencia explícita (revisado el 2026-11-14; no se
+  revisaron las condiciones generales de rit.edu). → mitigación: pedir o confirmar el permiso
+  antes de la primera ingesta (`D-07`); limitar lo pedido a las facetas, el catálogo y la
+  matriz, sin pedir imágenes ni PDF, y la prosa que el árbol trae adentro se guarda solo como
+  parte del recurso crudo, sin importarla ni mostrarla (ver Fuera de Alcance); uso interno del
+  museo, sin redistribución; atribución visible a IPI (`RF-32`).
+- **R-08** — *Eliminado en la revisión del 2026-11-14: el Atlas
+  nuevo publica un vocabulario cerrado, con un id por valor, sin vectores de texto ni variantes
+  que arbitrar.*
 
 ### Dependencias
 
-- **D-01** — Dependencia: el sitio del Graphics Atlas (`graphicsatlas.org`, por HTTP) disponible
-  durante la ingesta, con `/identification/`, `/change_process_idpage/` y
-  `/json_process_keyword_list/`.
+- **D-01** — Dependencia: el Graphics Atlas en `https://www.rit.edu/ipi/graphicsatlas/`
+  disponible durante la ingesta, con los recursos JSON `api/images/filters` (facetas y sus
+  valores), `api/images/sections/with-relations` (procesos y especímenes) y
+  `api/images/process-search` (especímenes que tienen un valor).
 - **D-02** — Dependencia: conexión a red durante la ingesta y solo durante la ingesta (`RNF-03`,
   `RNF-06`).
 - **D-03** — Dependencia: la metodología de IPI *Photographic Process Identification Methodology
-  and Controlled Vocabulary*, como referencia que el restaurador consulta al elegir los términos
-  canónicos (`RF-10`). La herramienta no la importa ni verifica la alineación.
+  and Controlled Vocabulary*, como referencia que el restaurador consulta al cargar los términos
+  en español (`RF-12`). La herramienta no la importa ni verifica la alineación.
 - **D-04** — Dependencia: un conjunto de control de obras ya dictaminadas por el restaurador, con
   sus observaciones por faceta, con la composición mínima que pide el criterio de éxito del MVP
   (Objetivos), y el porcentaje de acierto que él acuerde al empezar, 80 % si no fija otro
@@ -497,9 +505,12 @@ desde la primera tanda.
   (típico / posible / excluyente) en lugar de una binaria (compatible / incompatible).
 - **D-06** — Dependencia: tiempo del restaurador para cargar afirmaciones y correr el conjunto de
   control.
-- **D-07** — Dependencia: autorización de IPI, por escrito, para descargar de forma automatizada
-  el catálogo y la matriz del Graphics Atlas y usarlos dentro del museo, obtenida antes de la
-  primera ingesta (`R-07`). La gestiona el museo, no la herramienta.
+- **D-07** — Dependencia: autorización de IPI, por escrito, para descargar de forma
+  automatizada, desde la API del Atlas en `https://www.rit.edu/ipi/graphicsatlas/` (D-01), las
+  facetas, el catálogo y la matriz; guardar crudos esos recursos, incluida la prosa que trae el
+  del catálogo (RF-04); y usarlos dentro del museo. Se obtiene antes de la primera ingesta; la
+  obtenida para `graphicsatlas.org` debe confirmarse para el sitio nuevo (`R-07`). La gestiona
+  el museo, no la herramienta.
 
 ---
 
@@ -512,8 +523,8 @@ Cada decisión responde a un requerimiento; si el requerimiento cambia, la decis
 | Plataforma | Windows 11 | Es la máquina del restaurador. |
 | Aplicación | **.NET 10 (LTS)**, publicada *self-contained* y *single-file*, sin instalador | Ejecutable que no requiere el runtime de .NET instalado, ni instalación ni permisos de administrador, y arranca por debajo de los 5 s (`RNF-01`). Es el lenguaje que domina quien lo construye, lo que hace viable el plazo. |
 | Interfaz | **WPF**, con `DataGrid` para las tablas | Fichas de proceso, tablas de clasificación y reportes del conjunto de control (`RF-14`–`RF-31`). |
-| Núcleo | Biblioteca C# separada de la interfaz: `HttpClient` (HTTP), **AngleSharp** (HTML), `System.Text.Json` (JSON), `SHA256` (hash) | Ingesta reanudable (`RF-01`–`RF-07`, `RNF-09`), parseo robusto (`RF-08`) y ejecución del conjunto de control (`RF-29`–`RF-31`), testeables sin la interfaz. |
+| Núcleo | Biblioteca C# separada de la interfaz: `HttpClient` (HTTP), `System.Text.Json` (JSON), `SHA256` (hash) | Ingesta reanudable (`RF-01`–`RF-07`, `RNF-09`) y ejecución del conjunto de control (`RF-29`–`RF-31`), testeables sin la interfaz. |
 | Persistencia | **SQLite** (`Microsoft.Data.Sqlite`, que trae su propio SQLite), en modo WAL, una transacción por cada dato guardado | Sin servidor ni motor externo (`RNF-02`); un cierre abrupto no pierde nada guardado (`RNF-05`); consultas locales por debajo de 500 ms (`RNF-08`). |
 | Datos | Una carpeta junto al ejecutable con la base SQLite y los recursos crudos de cada instantánea, guardados con su hash | Se respalda y se restaura copiando la carpeta (`RNF-04`); cada dato remite a su instantánea (`RF-04`, `RF-05`). |
 | Red | Solo en la ingesta. Sin actualizador automático ni telemetría | `RNF-03`, `RNF-06`. |
-| Pruebas | Pruebas unitarias con **xUnit** sobre el núcleo, con recursos reales de una instantánea como fixtures | El parseo no pierde ni inventa valores (`RF-08`, `AC-08`, `AC-09`); el conjunto de control da resultados y explicaciones correctos (`AC-37`–`AC-39`). |
+| Pruebas | Pruebas unitarias con **xUnit** sobre el núcleo, con recursos reales de una instantánea como fixtures | La ingesta no pierde ni inventa facetas, valores, procesos, especímenes ni entradas de la matriz (`AC-01`–`AC-03`); el conjunto de control da resultados y explicaciones correctos (`AC-37`–`AC-39`). |
