@@ -3,8 +3,9 @@ using System.Globalization;
 namespace KbRestaurador.Core.Ingesta;
 
 /// <summary>
-/// Un pedido al Graphics Atlas. Solo se pueden armar pedidos a las tres rutas de D-01, así que la
-/// ingesta no puede pedir otra cosa (RNF-06, AC-48).
+/// Un pedido al Graphics Atlas. Solo se pueden armar pedidos a los tres recursos de D-01, así que
+/// la ingesta no puede pedir otra cosa (RNF-06, AC-48). Las rutas van sin barra final: con barra,
+/// el sitio responde 302.
 /// </summary>
 public sealed record PedidoAtlas
 {
@@ -16,16 +17,16 @@ public sealed record PedidoAtlas
     /// <summary>Ruta relativa al sitio del Atlas, con su consulta si la tiene.</summary>
     public string Ruta { get; }
 
-    /// <summary>El catálogo de procesos (RF-01).</summary>
-    public static PedidoAtlas Catalogo { get; } = new("identification/");
+    /// <summary>Las facetas y sus valores (RF-01).</summary>
+    public static PedidoAtlas Filtros { get; } = new("api/images/filters");
 
-    /// <summary>La matriz completa de vectores de característica (RF-03).</summary>
-    public static PedidoAtlas Matriz { get; } = new("json_process_keyword_list/");
+    /// <summary>El catálogo: procesos y sus especímenes (RF-02).</summary>
+    public static PedidoAtlas Catalogo { get; } = new("api/images/sections/with-relations");
 
-    /// <summary>El grupo y los especímenes de un proceso del catálogo (RF-02).</summary>
-    public static PedidoAtlas Proceso(int processId)
+    /// <summary>Los especímenes que tienen un valor de faceta (RF-03).</summary>
+    public static PedidoAtlas Busqueda(int idValor)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(processId);
-        return new($"change_process_idpage/?process_id={processId.ToString(CultureInfo.InvariantCulture)}");
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(idValor);
+        return new($"api/images/process-search?items={idValor.ToString(CultureInfo.InvariantCulture)}");
     }
 }

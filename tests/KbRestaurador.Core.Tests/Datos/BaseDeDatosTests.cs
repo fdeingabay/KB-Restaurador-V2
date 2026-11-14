@@ -70,7 +70,7 @@ public sealed class BaseDeDatosTests : IDisposable
 
         var error = Assert.Throws<SqliteException>(() => Ejecutar(conexion,
             "INSERT INTO recurso (instantanea_id, url, sha256, tamano, descargado_en) " +
-            $"VALUES (1, 'http://graphicsatlas.org/identification/', '{new string('0', 64)}', 0, 'x');"));
+            $"VALUES (1, 'https://www.rit.edu/ipi/graphicsatlas/api/images/sections/with-relations', '{new string('0', 64)}', 0, 'x');"));
 
         Assert.Equal(19, error.SqliteErrorCode); // SQLITE_CONSTRAINT (clave foránea)
     }

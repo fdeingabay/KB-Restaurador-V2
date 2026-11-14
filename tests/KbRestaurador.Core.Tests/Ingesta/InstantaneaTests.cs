@@ -10,11 +10,11 @@ public sealed class InstantaneaTests : IDisposable
     private static readonly DateTimeOffset Inicio = new(2026, 11, 14, 10, 0, 0, TimeSpan.Zero);
 
     private static readonly RecursoAtlas Catalogo = new(
-        new Uri("http://graphicsatlas.org/identification/"),
-        Encoding.UTF8.GetBytes("<html>catálogo</html>"));
+        new Uri("https://www.rit.edu/ipi/graphicsatlas/api/images/sections/with-relations"),
+        Encoding.UTF8.GetBytes("{\"catálogo\": []}"));
 
-    private static readonly RecursoAtlas Proceso143 = new(
-        new Uri("http://graphicsatlas.org/change_process_idpage/?process_id=143"),
+    private static readonly RecursoAtlas Busqueda12 = new(
+        new Uri("https://www.rit.edu/ipi/graphicsatlas/api/images/process-search?items=12"),
         [0xEF, 0xBB, 0xBF, 0x00, 0xFF, (byte)'<']);
 
     private readonly CarpetaDatos _carpeta =
@@ -60,11 +60,11 @@ public sealed class InstantaneaTests : IDisposable
         var instantanea = Instantanea.Iniciar(_bd, _carpeta, _tiempo);
 
         instantanea.GuardarRecurso(Catalogo);
-        instantanea.GuardarRecurso(Proceso143);
+        instantanea.GuardarRecurso(Busqueda12);
 
         var recursos = instantanea.Recursos();
         Assert.Equal(2, recursos.Count);
-        foreach (var (guardado, original) in recursos.Zip([Catalogo, Proceso143]))
+        foreach (var (guardado, original) in recursos.Zip([Catalogo, Busqueda12]))
         {
             Assert.Equal(original.Url, guardado.Url);
             Assert.Equal(Sha256(original.Contenido), guardado.Sha256);
@@ -83,7 +83,7 @@ public sealed class InstantaneaTests : IDisposable
         _tiempo.Ahora = Inicio.AddSeconds(3);
         instantanea.GuardarRecurso(Catalogo);
         _tiempo.Ahora = Inicio.AddSeconds(7);
-        instantanea.GuardarRecurso(Proceso143);
+        instantanea.GuardarRecurso(Busqueda12);
 
         Assert.Equal([Inicio.AddSeconds(3), Inicio.AddSeconds(7)], instantanea.Recursos().Select(r => r.DescargadoEn));
     }
@@ -108,10 +108,10 @@ public sealed class InstantaneaTests : IDisposable
 
         Assert.True(instantanea.EstaCompleta);
         Assert.Equal(Inicio.AddMinutes(5), instantanea.CompletadaEn);
-        Assert.Throws<InvalidOperationException>(() => instantanea.GuardarRecurso(Proceso143));
+        Assert.Throws<InvalidOperationException>(() => instantanea.GuardarRecurso(Busqueda12));
         Assert.Throws<InvalidOperationException>(() => instantanea.Completar());
         Assert.Single(instantanea.Recursos());
-        Assert.False(File.Exists(Path.Combine(_carpeta.RutaRecursos, Sha256(Proceso143.Contenido))));
+        Assert.False(File.Exists(Path.Combine(_carpeta.RutaRecursos, Sha256(Busqueda12.Contenido))));
     }
 
     [Fact]
@@ -154,7 +154,7 @@ public sealed class InstantaneaTests : IDisposable
         Assert.Equal([Catalogo.Url], reabierta.Recursos().Select(r => r.Url));
 
         // Retomada, sigue admitiendo recursos.
-        reabierta.GuardarRecurso(Proceso143);
+        reabierta.GuardarRecurso(Busqueda12);
         Assert.Equal(2, reabierta.Recursos().Count);
     }
 

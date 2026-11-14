@@ -10,8 +10,8 @@ public sealed record RecursoAtlas(Uri Url, byte[] Contenido);
 /// </summary>
 public sealed class ClienteAtlas : IDisposable
 {
-    /// <summary>El sitio del Atlas (D-01). Responde solo por HTTP.</summary>
-    public static readonly Uri Sitio = new("http://graphicsatlas.org/");
+    /// <summary>El sitio del Atlas (D-01).</summary>
+    public static readonly Uri Sitio = new("https://www.rit.edu/ipi/graphicsatlas/");
 
     /// <summary>Tiempo mínimo entre dos pedidos (RNF-09).</summary>
     public static readonly TimeSpan PausaMinima = TimeSpan.FromSeconds(1);

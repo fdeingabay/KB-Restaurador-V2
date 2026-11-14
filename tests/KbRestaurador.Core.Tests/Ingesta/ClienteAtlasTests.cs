@@ -11,21 +11,21 @@ public sealed class ClienteAtlasTests
     private readonly RelojFalso _reloj = new();
 
     [Fact]
-    public async Task Los_pedidos_van_solo_a_las_tres_rutas_de_graphicsatlas()
+    public async Task Los_pedidos_van_solo_a_los_tres_recursos_de_la_api_del_atlas()
     {
-        // AC-48
+        // AC-48: sin barra final, porque con barra el sitio responde 302.
         var handler = new HandlerFalso(_reloj);
         using var cliente = new ClienteAtlas(handler, _reloj);
 
+        await cliente.ObtenerAsync(PedidoAtlas.Filtros);
         await cliente.ObtenerAsync(PedidoAtlas.Catalogo);
-        await cliente.ObtenerAsync(PedidoAtlas.Proceso(143));
-        await cliente.ObtenerAsync(PedidoAtlas.Matriz);
+        await cliente.ObtenerAsync(PedidoAtlas.Busqueda(12));
 
         Assert.Equal(
             [
-                "http://graphicsatlas.org/identification/",
-                "http://graphicsatlas.org/change_process_idpage/?process_id=143",
-                "http://graphicsatlas.org/json_process_keyword_list/",
+                "https://www.rit.edu/ipi/graphicsatlas/api/images/filters",
+                "https://www.rit.edu/ipi/graphicsatlas/api/images/sections/with-relations",
+                "https://www.rit.edu/ipi/graphicsatlas/api/images/process-search?items=12",
             ],
             handler.Pedidos.Select(p => p.Url.AbsoluteUri));
         Assert.All(handler.Pedidos, p => Assert.Equal(HttpMethod.Get, p.Metodo));
@@ -34,9 +34,9 @@ public sealed class ClienteAtlasTests
     [Theory]
     [InlineData(0)]
     [InlineData(-5)]
-    public void Un_proceso_sin_id_valido_no_arma_pedido(int processId)
+    public void Un_valor_sin_id_valido_no_arma_pedido(int idValor)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => PedidoAtlas.Proceso(processId));
+        Assert.Throws<ArgumentOutOfRangeException>(() => PedidoAtlas.Busqueda(idValor));
     }
 
     [Fact]
@@ -46,9 +46,9 @@ public sealed class ClienteAtlasTests
         var handler = new HandlerFalso(_reloj, _ => Respuesta(HttpStatusCode.OK, bytes));
         using var cliente = new ClienteAtlas(handler, _reloj);
 
-        var recurso = await cliente.ObtenerAsync(PedidoAtlas.Matriz);
+        var recurso = await cliente.ObtenerAsync(PedidoAtlas.Filtros);
 
-        Assert.Equal(new Uri("http://graphicsatlas.org/json_process_keyword_list/"), recurso.Url);
+        Assert.Equal(new Uri("https://www.rit.edu/ipi/graphicsatlas/api/images/filters"), recurso.Url);
         Assert.Equal(bytes, recurso.Contenido);
     }
 
@@ -69,10 +69,10 @@ public sealed class ClienteAtlasTests
         var handler = new HandlerFalso(_reloj) { Latencia = TimeSpan.FromMilliseconds(300) };
         using var cliente = new ClienteAtlas(handler, _reloj);
 
+        await cliente.ObtenerAsync(PedidoAtlas.Filtros);
         await cliente.ObtenerAsync(PedidoAtlas.Catalogo);
-        await cliente.ObtenerAsync(PedidoAtlas.Proceso(1));
-        await cliente.ObtenerAsync(PedidoAtlas.Proceso(2));
-        await cliente.ObtenerAsync(PedidoAtlas.Matriz);
+        await cliente.ObtenerAsync(PedidoAtlas.Busqueda(1));
+        await cliente.ObtenerAsync(PedidoAtlas.Busqueda(2));
 
         Assert.Equal(4, handler.Pedidos.Count);
         AssertSeparadosAlMenosUnSegundo(handler.Pedidos);
@@ -85,7 +85,7 @@ public sealed class ClienteAtlasTests
 
         await cliente.ObtenerAsync(PedidoAtlas.Catalogo);
         _reloj.Avanzar(TimeSpan.FromSeconds(3));
-        await cliente.ObtenerAsync(PedidoAtlas.Matriz);
+        await cliente.ObtenerAsync(PedidoAtlas.Filtros);
 
         Assert.Empty(_reloj.Esperas);
     }
@@ -97,7 +97,7 @@ public sealed class ClienteAtlasTests
 
         await cliente.ObtenerAsync(PedidoAtlas.Catalogo);
         _reloj.Avanzar(TimeSpan.FromMilliseconds(400));
-        await cliente.ObtenerAsync(PedidoAtlas.Matriz);
+        await cliente.ObtenerAsync(PedidoAtlas.Filtros);
 
         Assert.Equal([TimeSpan.FromMilliseconds(600)], _reloj.Esperas);
     }
@@ -110,7 +110,7 @@ public sealed class ClienteAtlasTests
         using var cliente = new ClienteAtlas(handler, _reloj);
 
         await Task.WhenAll(Enumerable.Range(1, 5)
-            .Select(id => Task.Run(() => cliente.ObtenerAsync(PedidoAtlas.Proceso(id)))));
+            .Select(id => Task.Run(() => cliente.ObtenerAsync(PedidoAtlas.Busqueda(id)))));
 
         Assert.Equal(5, handler.Pedidos.Count);
         Assert.Equal(1, handler.MaximoEnCurso);
@@ -135,7 +135,7 @@ public sealed class ClienteAtlasTests
         var error = await Assert.ThrowsAsync<HttpRequestException>(() => cliente.ObtenerAsync(PedidoAtlas.Catalogo));
 
         Assert.Equal(estado, error.StatusCode);
-        Assert.Contains("http://graphicsatlas.org/identification/", error.Message);
+        Assert.Contains("https://www.rit.edu/ipi/graphicsatlas/api/images/sections/with-relations", error.Message);
         Assert.Single(handler.Pedidos);
     }
 
@@ -181,7 +181,7 @@ public sealed class ClienteAtlasTests
         using var cliente = new ClienteAtlas(handler, new RelojDelSistema());
 
         await cliente.ObtenerAsync(PedidoAtlas.Catalogo);
-        await cliente.ObtenerAsync(PedidoAtlas.Matriz);
+        await cliente.ObtenerAsync(PedidoAtlas.Filtros);
 
         Assert.True(marcas[1].Inicio - marcas[0].Fin >= UnSegundo,
             $"Pasaron {(marcas[1].Inicio - marcas[0].Fin).TotalMilliseconds} ms entre pedidos.");
