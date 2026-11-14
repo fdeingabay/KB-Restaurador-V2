@@ -7,7 +7,7 @@ Mide con un conjunto de control de obras ya dictaminadas si el esquema reproduce
 ## Stack
 - Windows 11. Se entrega como `.exe` portable: sin instalador ni permisos de administrador.
 - .NET 10 (LTS) · C# · WPF · xUnit.
-- SQLite vía `Microsoft.Data.Sqlite` (trae su propio SQLite, no depende del sistema). Modo WAL. Una transacción por cada dato guardado (RNF-05, AC-43).
+- SQLite vía `Microsoft.Data.Sqlite` (trae su propio SQLite, no depende del sistema). Modo WAL. Una transacción por cada dato guardado (RNF-05, AC-46).
 - La carpeta de datos junto al `.exe` guarda la base SQLite y los recursos crudos de cada instantánea con su hash (RF-04). Se ubica con `AppContext.BaseDirectory`; no usar `Assembly.Location`, que en single-file viene vacío.
 - Núcleo: `HttpClient` (HTTP), AngleSharp (HTML), `System.Text.Json` (JSON), `SHA256` (hash de recursos).
 - Layout:
