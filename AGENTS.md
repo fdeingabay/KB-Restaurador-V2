@@ -2,7 +2,7 @@
 
 ## Propósito
 Herramienta de escritorio offline para que un restaurador cargue su criterio de identificación de procesos fotográficos (típico / posible / excluyente sobre 11 facetas), partiendo de datos del Graphics Atlas de IPI.
-Mide con un conjunto de control de obras ya dictaminadas si el esquema reproduce sus dictámenes. Spec completa: `PRD2.md` (PRD-003). `PRD.md` es la versión anterior: no usarla.
+Mide con un conjunto de control de obras ya dictaminadas si el esquema reproduce sus dictámenes. Spec completa: `PRD2.md` (PRD-002). `PRD.md` es la versión anterior: no usarla.
 
 ## Stack
 - Windows 11. Se entrega como `.exe` portable: sin instalador ni permisos de administrador.

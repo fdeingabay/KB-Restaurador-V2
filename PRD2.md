@@ -1,4 +1,4 @@
-# PRD-003: Armador de Base de Conocimiento (MVP) — herramienta mínima para que un restaurador cargue su criterio de identificación de procesos fotográficos y mida si alcanza
+# PRD-002: Armador de Base de Conocimiento (MVP) — herramienta mínima para que un restaurador cargue su criterio de identificación de procesos fotográficos y mida si alcanza
 
 ## Contexto y Problema
 
