@@ -2,7 +2,7 @@
 
 ## Propósito
 Herramienta de escritorio offline para que un restaurador cargue su criterio de identificación de procesos fotográficos (típico / posible / excluyente sobre 11 facetas), partiendo de datos del Graphics Atlas de IPI.
-Mide con un conjunto de control de obras ya dictaminadas si el esquema reproduce sus dictámenes. Spec completa: `PRD2.md` (PRD-002). `PRD.md` es la versión anterior: no usarla.
+Mide con un conjunto de control de obras ya dictaminadas si el esquema reproduce sus dictámenes. Spec completa: `PRD.md` (PRD-002).
 
 ## Stack
 - Windows 11. Se entrega como `.exe` portable: sin instalador ni permisos de administrador.
@@ -31,4 +31,4 @@ dotnet publish src/KbRestaurador.App -c Release -r win-x64 --self-contained -p:P
 - No marcar nada como **excluyente** a partir de los datos del Atlas, aunque ningún espécimen tenga ese valor. Lo excluyente lo carga solo el restaurador; un valor no observado es **sin datos** (RF-16, RF-18, R-03, R-06).
 - No normalizar valores en silencio (mayúsculas, espacios, typos). El parseo no pierde ni inventa valores, y las variantes las arbitra el restaurador (RF-08 a RF-11).
 - No guardar datos fuera de la carpeta junto al `.exe` (ni `%APPDATA%`/`Environment.SpecialFolder`, ni el registro). Respaldar debe ser copiar esa carpeta (RNF-04).
-- No agregar features fuera del PRD (`PRD2.md`). Lo que no está en sus RF/RNF, o figura en "Fuera de Alcance", no se implementa.
+- No agregar features fuera del PRD (`PRD.md`). Lo que no está en sus RF/RNF, o figura en "Fuera de Alcance", no se implementa.
