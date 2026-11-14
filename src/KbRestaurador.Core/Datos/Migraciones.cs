@@ -5,8 +5,34 @@ namespace KbRestaurador.Core.Datos;
 /// i + 1 (la versión se guarda en <c>PRAGMA user_version</c>). Solo se agregan migraciones al
 /// final; nunca se edita una ya publicada.
 /// </summary>
+/// <remarks>
+/// Toda tabla de datos importados del Atlas (procesos, grupos, especímenes, entradas de la matriz)
+/// lleva <c>instantanea_id INTEGER NOT NULL REFERENCES instantanea (id)</c> (RF-05, AC-05).
+/// </remarks>
 internal static class Migraciones
 {
-    // Las tablas se agregan con los pasos que las necesitan (instantánea, vocabulario, etc.).
-    public static readonly IReadOnlyList<string> Todas = [];
+    public static readonly IReadOnlyList<string> Todas =
+    [
+        // 1. Instantánea de la ingesta y sus recursos crudos (RF-04).
+        """
+        -- Una sola instantánea por base (la reingesta está fuera de alcance): el CHECK lo garantiza.
+        -- completada_en queda en NULL mientras la ingesta sigue en curso.
+        CREATE TABLE instantanea (
+            id            INTEGER PRIMARY KEY CHECK (id = 1),
+            iniciada_en   TEXT NOT NULL,
+            completada_en TEXT
+        ) STRICT;
+
+        -- Cada recurso descargado: su URL, el SHA-256 de los bytes tal como llegaron (que es también
+        -- el nombre del archivo en la carpeta de recursos) y su tamaño en bytes.
+        CREATE TABLE recurso (
+            id             INTEGER PRIMARY KEY,
+            instantanea_id INTEGER NOT NULL REFERENCES instantanea (id),
+            url            TEXT NOT NULL UNIQUE,
+            sha256         TEXT NOT NULL CHECK (length(sha256) = 64),
+            tamano         INTEGER NOT NULL CHECK (tamano >= 0),
+            descargado_en  TEXT NOT NULL
+        ) STRICT;
+        """,
+    ];
 }

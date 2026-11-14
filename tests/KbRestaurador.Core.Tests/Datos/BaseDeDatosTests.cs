@@ -36,6 +36,46 @@ public sealed class BaseDeDatosTests : IDisposable
     }
 
     [Fact]
+    public void El_esquema_actual_tiene_la_instantanea_y_sus_recursos()
+    {
+        var bd = BaseDeDatos.Abrir(_carpeta);
+
+        Assert.Equal(1, bd.Version);
+        using var conexion = bd.AbrirConexion();
+        Assert.Equal(1L, Escalar(conexion, "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'instantanea';"));
+        Assert.Equal(1L, Escalar(conexion, "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'recurso';"));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void La_base_no_admite_una_segunda_instantanea(int idDeLaSegunda)
+    {
+        var bd = BaseDeDatos.Abrir(_carpeta);
+        using var conexion = bd.AbrirConexion();
+        Ejecutar(conexion, "INSERT INTO instantanea (id, iniciada_en) VALUES (1, '2026-11-14T00:00:00.0000000+00:00');");
+
+        var error = Assert.Throws<SqliteException>(() => Ejecutar(conexion,
+            $"INSERT INTO instantanea (id, iniciada_en) VALUES ({idDeLaSegunda}, '2026-11-14T00:00:00.0000000+00:00');"));
+
+        Assert.Equal(19, error.SqliteErrorCode); // SQLITE_CONSTRAINT
+        Assert.Equal(1L, Escalar(conexion, "SELECT count(*) FROM instantanea;"));
+    }
+
+    [Fact]
+    public void Un_recurso_no_puede_quedar_sin_instantanea()
+    {
+        var bd = BaseDeDatos.Abrir(_carpeta);
+        using var conexion = bd.AbrirConexion();
+
+        var error = Assert.Throws<SqliteException>(() => Ejecutar(conexion,
+            "INSERT INTO recurso (instantanea_id, url, sha256, tamano, descargado_en) " +
+            $"VALUES (1, 'http://graphicsatlas.org/identification/', '{new string('0', 64)}', 0, 'x');"));
+
+        Assert.Equal(19, error.SqliteErrorCode); // SQLITE_CONSTRAINT (clave foránea)
+    }
+
+    [Fact]
     public void La_conexion_queda_en_WAL_con_sincronizacion_completa_y_claves_foraneas()
     {
         var bd = BaseDeDatos.Abrir(_carpeta);
@@ -119,6 +159,13 @@ public sealed class BaseDeDatosTests : IDisposable
         comando.Transaction = transaccion;
         comando.CommandText = "INSERT INTO dato (valor) VALUES ($valor);";
         comando.Parameters.AddWithValue("$valor", valor);
+        comando.ExecuteNonQuery();
+    }
+
+    private static void Ejecutar(SqliteConnection conexion, string sql)
+    {
+        using var comando = conexion.CreateCommand();
+        comando.CommandText = sql;
         comando.ExecuteNonQuery();
     }
 
