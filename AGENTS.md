@@ -1,7 +1,7 @@
 # KB Restaurador
 
 ## Propósito
-Herramienta de escritorio offline para que un restaurador cargue su criterio de identificación de procesos fotográficos (típico / posible / excluyente sobre 11 facetas), partiendo de datos del Graphics Atlas de IPI.
+Herramienta de escritorio offline para que un restaurador cargue su criterio de identificación de procesos fotográficos (típico / posible / excluyente sobre 9 facetas), partiendo de datos del Graphics Atlas de IPI.
 Mide con un conjunto de control de obras ya dictaminadas si el esquema reproduce sus dictámenes. Spec completa: `PRD.md` (PRD-002).
 
 ## Stack
@@ -9,9 +9,9 @@ Mide con un conjunto de control de obras ya dictaminadas si el esquema reproduce
 - .NET 10 (LTS) · C# · WPF · xUnit.
 - SQLite vía `Microsoft.Data.Sqlite` (trae su propio SQLite, no depende del sistema). Modo WAL. Una transacción por cada dato guardado (RNF-05, AC-46).
 - La carpeta de datos junto al `.exe` guarda la base SQLite y los recursos crudos de cada instantánea con su hash (RF-04). Se ubica con `AppContext.BaseDirectory`; no usar `Assembly.Location`, que en single-file viene vacío.
-- Núcleo: `HttpClient` (HTTP), AngleSharp (HTML), `System.Text.Json` (JSON), `SHA256` (hash de recursos).
+- Núcleo: `HttpClient` (HTTP), `System.Text.Json` (JSON), `SHA256` (hash de recursos).
 - Layout:
-  - `src/KbRestaurador.Core/`: biblioteca con ingesta, parseo, base y regla de RF-29. No referencia WPF.
+  - `src/KbRestaurador.Core/`: biblioteca con ingesta, base y regla de RF-29. No referencia WPF.
   - `src/KbRestaurador.App/`: interfaz WPF.
   - `tests/KbRestaurador.Core.Tests/`: xUnit. Fixtures en `tests/KbRestaurador.Core.Tests/Fixtures/`.
 
@@ -35,6 +35,6 @@ dotnet publish src/KbRestaurador.App -c Release -r win-x64 --self-contained -p:P
 
 ## Qué NO hacer
 - No marcar nada como **excluyente** a partir de los datos del Atlas, aunque ningún espécimen tenga ese valor. Lo excluyente lo carga solo el restaurador; un valor no observado es **sin datos** (RF-16, RF-18, R-03, R-06).
-- No normalizar valores en silencio (mayúsculas, espacios, typos). El parseo no pierde ni inventa valores, y las variantes las arbitra el restaurador (RF-08 a RF-11).
+- No corregir ni completar en silencio los datos del Atlas (mayúsculas, espacios, typos, datos faltantes). La ingesta no pierde ni inventa facetas, valores, procesos ni especímenes (AC-01 a AC-03); si algo no cierra, se interrumpe en vez de seguir (RF-34). `Unknown` se registra, pero no entra al vocabulario (RF-33).
 - No guardar datos fuera de la carpeta junto al `.exe` (ni `%APPDATA%`/`Environment.SpecialFolder`, ni el registro). Respaldar debe ser copiar esa carpeta (RNF-04).
 - No agregar features fuera del PRD (`PRD.md`). Lo que no está en sus RF/RNF, o figura en "Fuera de Alcance", no se implementa.
