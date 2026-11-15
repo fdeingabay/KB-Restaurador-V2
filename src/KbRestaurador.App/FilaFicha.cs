@@ -70,6 +70,9 @@ public sealed class FilaFicha : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    /// <summary>Se guardó o se retiró la afirmación del par.</summary>
+    public event EventHandler? AfirmacionGuardada;
+
     /// <summary>El título de la faceta, para agrupar las filas.</summary>
     public string Faceta { get; }
 
@@ -225,6 +228,7 @@ public sealed class FilaFicha : INotifyPropertyChanged
             // Se muestra lo que quedó en la base.
             MostrarAfirmacion(Afirmaciones.Leer(_bd, _idProceso).SingleOrDefault(a => a.IdValor == IdValor));
             Aviso = "";
+            AfirmacionGuardada?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception ex)
         {

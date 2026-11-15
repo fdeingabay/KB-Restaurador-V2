@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Windows;
 using System.Windows.Input;
 using KbRestaurador.Core.Atribucion;
+using Cobertura = KbRestaurador.Core.Curaduria.Cobertura;
 using UltimaFicha = KbRestaurador.Core.Curaduria.UltimaFicha;
 using KbRestaurador.Core.Datos;
 using KbRestaurador.Core.Ingesta;
@@ -10,7 +11,8 @@ using KbRestaurador.Core.Ingesta;
 namespace KbRestaurador.App;
 
 /// <summary>
-/// Pantalla principal: la lista de procesos, el botón de ingesta y la atribución a IPI (RF-32).
+/// Pantalla principal: la lista de procesos con su cobertura (RF-20), el botón de ingesta y la
+/// atribución a IPI (RF-32).
 /// </summary>
 public partial class MainWindow : Window
 {
@@ -43,7 +45,7 @@ public partial class MainWindow : Window
     /// </summary>
     public void AbrirUltimaFicha()
     {
-        if (ListaProcesos.ItemsSource is not IReadOnlyList<ProcesoRegistrado> procesos
+        if (ListaProcesos.ItemsSource is not IReadOnlyList<FilaProceso> procesos
             || UltimaFicha.Leer(_bd) is not int id
             || procesos.FirstOrDefault(p => p.Id == id) is not { } proceso)
         {
@@ -80,12 +82,28 @@ public partial class MainWindow : Window
             return;
         }
 
-        var procesos = CargaCatalogo.Leer(_bd);
+        var cobertura = Cobertura.Leer(_bd).ToDictionary(c => c.IdProceso);
+        var procesos = CargaCatalogo.Leer(_bd).Select(p => new FilaProceso(p, cobertura[p.Id])).ToList();
         ListaProcesos.ItemsSource = procesos;
         BotonControl.IsEnabled = true;
         TextoEstado.Text =
             $"Datos del Atlas descargados el {Fecha(instantanea.CompletadaEn!.Value)}: {procesos.Count} procesos. " +
             "Doble clic (o Enter) en un proceso para abrir su ficha.";
+    }
+
+    /// <summary>Vuelve a leer la cobertura de todos los procesos, sin perder la selección (AC-23).</summary>
+    private void ActualizarCobertura()
+    {
+        if (ListaProcesos.ItemsSource is not IReadOnlyList<FilaProceso> procesos)
+        {
+            return;
+        }
+
+        var cobertura = Cobertura.Leer(_bd).ToDictionary(c => c.IdProceso);
+        foreach (var fila in procesos)
+        {
+            fila.Actualizar(cobertura[fila.Id]);
+        }
     }
 
     private void ListaProcesos_MouseDoubleClick(object sender, MouseButtonEventArgs e) => AbrirFicha();
@@ -102,7 +120,7 @@ public partial class MainWindow : Window
     /// <summary>Abre la ficha del proceso elegido. Hay una sola ficha abierta a la vez.</summary>
     private void AbrirFicha()
     {
-        if (ListaProcesos.SelectedItem is not ProcesoRegistrado proceso)
+        if (ListaProcesos.SelectedItem is not FilaProceso proceso)
         {
             return;
         }
@@ -132,6 +150,7 @@ public partial class MainWindow : Window
             return;
         }
 
+        _ficha.AfirmacionesCambiadas += (_, _) => ActualizarCobertura();
         _ficha.Closed += (sender, _) =>
         {
             if (ReferenceEquals(sender, _ficha))

@@ -27,19 +27,24 @@
                        TextWrapping="Wrap" />
         </StackPanel>
 
-        <!-- Lista de procesos: doble clic o Enter abre la ficha. -->
+        <!-- Lista de procesos con su cobertura: doble clic o Enter abre la ficha. -->
         <ListView x:Name="ListaProcesos" MouseDoubleClick="ListaProcesos_MouseDoubleClick"
                   KeyDown="ListaProcesos_KeyDown">
             <ListView.View>
                 <GridView>
-                    <GridViewColumn Header="Proceso" Width="420"
+                    <GridViewColumn Header="Proceso" Width="340"
                                     DisplayMemberBinding="{Binding Nombre}" />
-                    <GridViewColumn Header="Sección" Width="260"
-                                    DisplayMemberBinding="{Binding Seccion.Nombre}" />
-                    <GridViewColumn Header="Tipo" Width="260"
-                                    DisplayMemberBinding="{Binding Tipo.Nombre}" />
-                    <GridViewColumn Header="Especímenes" Width="100"
-                                    DisplayMemberBinding="{Binding Especimenes.Count}" />
+                    <GridViewColumn Header="Sección" Width="210"
+                                    DisplayMemberBinding="{Binding Seccion}" />
+                    <GridViewColumn Header="Tipo" Width="210"
+                                    DisplayMemberBinding="{Binding Tipo}" />
+                    <!-- Cobertura (RF-20): señal de confianza, al día tras cada cambio en la ficha. -->
+                    <GridViewColumn Header="Especímenes" Width="90"
+                                    DisplayMemberBinding="{Binding Especimenes}" />
+                    <GridViewColumn Header="Afirmaciones" Width="90"
+                                    DisplayMemberBinding="{Binding Afirmaciones}" />
+                    <GridViewColumn Header="Facetas sin datos" Width="110"
+                                    DisplayMemberBinding="{Binding FacetasSinDatos}" />
                 </GridView>
             </ListView.View>
         </ListView>

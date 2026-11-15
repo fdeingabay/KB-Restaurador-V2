@@ -40,6 +40,7 @@ public partial class VentanaFicha : Window
                     bd, idProceso, $"{f.Faceta.NombreEspanol} · {f.Faceta.NombreAtlas}", fila, ficha.Especimenes)))
                 .ToList();
             _filas.AddRange(filas);
+            filas.ForEach(f => f.AfirmacionGuardada += (_, _) => AfirmacionesCambiadas?.Invoke(this, EventArgs.Empty));
 
             var vistaAgrupada = new ListCollectionView(filas);
             vistaAgrupada.GroupDescriptions.Add(new PropertyGroupDescription(nameof(FilaFicha.Faceta)));
@@ -52,6 +53,9 @@ public partial class VentanaFicha : Window
     }
 
     public int IdProceso { get; }
+
+    /// <summary>Se guardó o se retiró una afirmación del proceso: cambia su cobertura (RF-20).</summary>
+    public event EventHandler? AfirmacionesCambiadas;
 
     /// <summary>Si quedan filas sin guardar (clasificación sin fuente o error), pregunta antes de cerrar.</summary>
     private void AlCerrar(object? sender, CancelEventArgs e)
