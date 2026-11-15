@@ -1,0 +1,2 @@
+# Recursos reales del Atlas: se comparan por SHA256, git no debe tocarlos.
+tests/KbRestaurador.Core.Tests/Fixtures/Reales/** -text
