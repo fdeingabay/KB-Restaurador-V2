@@ -1,0 +1,40 @@
+[
+  {
+    "id": 15,
+    "name": "Digital",
+    "image_types": [
+      {
+        "id": 143,
+        "name": "Inkjet",
+        "images": [
+          {
+            "id": 43,
+            "name": "Continuous Inkjet",
+            "image_url": null,
+            "subtypes": [
+              {
+                "id": 151,
+                "name": "Dye on Uncoated, Matte Fine Art"
+              }
+            ]
+          },
+          {
+            "id": 47,
+            "name": "Inkjet",
+            "image_url": null,
+            "subtypes": [
+              {
+                "id": 159,
+                "name": "Dye on Porous, Matte"
+              },
+              {
+                "id": 9999,
+                "name": "Invented unknown specimen"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

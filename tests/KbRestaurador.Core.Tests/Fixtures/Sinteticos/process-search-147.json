@@ -1,0 +1,119 @@
+[
+  {
+    "id": 4,
+    "name": "Pre-Photographic",
+    "image_types": [
+      {
+        "id": 4,
+        "name": "Intaglio",
+        "images": [
+          {
+            "id": 4,
+            "name": "Intaglio",
+            "image_url": "test.pdf",
+            "subtypes": [
+              {
+                "id": 4,
+                "name": "Aquatint, Hand-Colored"
+              },
+              {
+                "id": 5,
+                "name": "Engraving"
+              },
+              {
+                "id": 11,
+                "name": "Etching"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Photographic",
+    "image_types": [
+      {
+        "id": 59,
+        "name": "Chromogenic",
+        "images": [
+          {
+            "id": 163,
+            "name": "Chromogenic",
+            "image_url": null,
+            "subtypes": [
+              {
+                "id": 655,
+                "name": "Ansco Printon"
+              },
+              {
+                "id": 663,
+                "name": "Fujicolor"
+              }
+            ]
+          },
+          {
+            "id": 9001,
+            "name": "Invented Test Process",
+            "image_url": null,
+            "subtypes": [
+              {
+                "id": 9101,
+                "name": "Invented specimen"
+              },
+              {
+                "id": 9102,
+                "name": "invented  specimen "
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 79,
+        "name": "Dye Imbibition",
+        "images": [
+          {
+            "id": 147,
+            "name": "Dry Imbibition",
+            "image_url": null,
+            "subtypes": [
+              {
+                "id": 563,
+                "name": "Dye Transfer"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "name": "Digital",
+    "image_types": [
+      {
+        "id": 143,
+        "name": "Inkjet",
+        "images": [
+          {
+            "id": 47,
+            "name": "Inkjet",
+            "image_url": null,
+            "subtypes": [
+              {
+                "id": 155,
+                "name": "Dye on Porous, Glossy, RC"
+              },
+              {
+                "id": 159,
+                "name": "Dye on Porous, Matte"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

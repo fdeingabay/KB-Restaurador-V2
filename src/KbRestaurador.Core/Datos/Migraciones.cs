@@ -87,5 +87,17 @@ internal static class Migraciones
         CREATE INDEX proceso_tipo ON proceso (tipo_id);
         CREATE INDEX especimen_proceso ON especimen (proceso_id);
         """,
+
+        // 4. Matriz de process-search (RF-03): qué especímenes tienen cada valor.
+        """
+        CREATE TABLE matriz (
+            valor_id       INTEGER NOT NULL REFERENCES valor (id),
+            especimen_id   INTEGER NOT NULL REFERENCES especimen (id),
+            instantanea_id INTEGER NOT NULL REFERENCES instantanea (id),
+            PRIMARY KEY (valor_id, especimen_id)
+        ) STRICT, WITHOUT ROWID;
+
+        CREATE INDEX matriz_especimen ON matriz (especimen_id);
+        """,
     ];
 }

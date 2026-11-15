@@ -1,0 +1,36 @@
+[
+  {
+    "id": 15,
+    "name": "Digital",
+    "image_types": [
+      {
+        "id": 143,
+        "name": "Inkjet",
+        "images": [
+          {
+            "id": 43,
+            "name": "Continuous Inkjet",
+            "image_url": null,
+            "subtypes": [
+              {
+                "id": 151,
+                "name": "Dye on Uncoated, Matte Fine Art"
+              }
+            ]
+          },
+          {
+            "id": 51,
+            "name": "Solid Inkjet",
+            "image_url": null,
+            "subtypes": [
+              {
+                "id": 183,
+                "name": "Dye on Uncoated, Office Paper"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]
