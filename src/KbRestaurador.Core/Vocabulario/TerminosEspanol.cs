@@ -75,6 +75,25 @@ public static class TerminosEspanol
         return (string?)leer.ExecuteScalar();
     }
 
+    /// <summary>Los términos en español cargados, por id de valor. Los valores sin término no figuran.</summary>
+    public static IReadOnlyDictionary<int, string> LeerTodos(BaseDeDatos bd)
+    {
+        ArgumentNullException.ThrowIfNull(bd);
+
+        using var conexion = bd.AbrirConexion();
+        using var leer = conexion.CreateCommand();
+        leer.CommandText = "SELECT valor_id, termino FROM termino_espanol;";
+        using var lector = leer.ExecuteReader();
+
+        var terminos = new Dictionary<int, string>();
+        while (lector.Read())
+        {
+            terminos[lector.GetInt32(0)] = lector.GetString(1);
+        }
+
+        return terminos;
+    }
+
     private static SqliteCommand Comando(SqliteConnection conexion, SqliteTransaction? transaccion, string sql, int idValor)
     {
         var comando = conexion.CreateCommand();

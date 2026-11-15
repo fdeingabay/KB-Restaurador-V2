@@ -146,4 +146,35 @@ public sealed class TerminosEspanolTests : IDisposable
     {
         Assert.Throws<ArgumentNullException>(() => TerminosEspanol.Fijar(_bd, Paper, null!));
     }
+
+    [Fact]
+    public void Sin_terminos_cargados_la_lectura_de_todos_esta_vacia()
+    {
+        Assert.Empty(TerminosEspanol.LeerTodos(_bd));
+    }
+
+    [Fact]
+    public void La_lectura_de_todos_da_solo_los_terminos_cargados_por_id_de_valor_tambien_al_reabrir()
+    {
+        TerminosEspanol.Fijar(_bd, Paper, "  papel  Baritado");
+        TerminosEspanol.Fijar(_bd, _otroValor, "Otro");
+        TerminosEspanol.Fijar(_bd, _otroValor, "Otro nuevo");
+
+        var todos = TerminosEspanol.LeerTodos(Reabrir());
+
+        Assert.Equal(2, todos.Count);
+        Assert.Equal("  papel  Baritado", todos[Paper]);
+        Assert.Equal("Otro nuevo", todos[_otroValor]);
+    }
+
+    [Fact]
+    public void Un_termino_borrado_no_figura_en_la_lectura_de_todos()
+    {
+        TerminosEspanol.Fijar(_bd, Paper, "Papel");
+        TerminosEspanol.Fijar(_bd, _otroValor, "Otro");
+
+        TerminosEspanol.Borrar(_bd, _otroValor);
+
+        Assert.Equal(new Dictionary<int, string> { [Paper] = "Papel" }, TerminosEspanol.LeerTodos(_bd));
+    }
 }
