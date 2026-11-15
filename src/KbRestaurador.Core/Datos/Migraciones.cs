@@ -108,5 +108,22 @@ internal static class Migraciones
             termino  TEXT NOT NULL
         ) STRICT;
         """,
+
+        // 6. Afirmaciones del restaurador (RF-16 a RF-19): una fila por par proceso–valor clasificado;
+        // sin fila, el par está sin datos. La fuente es obligatoria: "atlas" remite al recurso
+        // process-search del valor (y por él a la instantánea); "criterio" lleva justificación opcional.
+        """
+        CREATE TABLE afirmacion (
+            proceso_id    INTEGER NOT NULL REFERENCES proceso (id),
+            valor_id      INTEGER NOT NULL REFERENCES valor (id),
+            clasificacion TEXT NOT NULL CHECK (clasificacion IN ('tipico', 'posible', 'excluyente')),
+            fuente        TEXT NOT NULL CHECK (fuente IN ('atlas', 'criterio')),
+            recurso_id    INTEGER REFERENCES recurso (id),
+            justificacion TEXT,
+            PRIMARY KEY (proceso_id, valor_id),
+            CHECK ((fuente = 'atlas' AND recurso_id IS NOT NULL AND justificacion IS NULL)
+                OR (fuente = 'criterio' AND recurso_id IS NULL))
+        ) STRICT, WITHOUT ROWID;
+        """,
     ];
 }
