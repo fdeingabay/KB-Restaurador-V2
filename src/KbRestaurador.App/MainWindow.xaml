@@ -24,8 +24,9 @@
                        TextWrapping="Wrap" />
         </StackPanel>
 
-        <!-- Lista de procesos. -->
-        <ListView x:Name="ListaProcesos">
+        <!-- Lista de procesos: doble clic o Enter abre la ficha. -->
+        <ListView x:Name="ListaProcesos" MouseDoubleClick="ListaProcesos_MouseDoubleClick"
+                  KeyDown="ListaProcesos_KeyDown">
             <ListView.View>
                 <GridView>
                     <GridViewColumn Header="Proceso" Width="420"

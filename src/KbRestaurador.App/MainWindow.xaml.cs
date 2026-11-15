@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net.Http;
 using System.Windows;
+using System.Windows.Input;
 using KbRestaurador.Core.Atribucion;
 using KbRestaurador.Core.Datos;
 using KbRestaurador.Core.Ingesta;
@@ -17,6 +18,7 @@ public partial class MainWindow : Window
     private readonly BaseDeDatos _bd;
     private readonly CarpetaDatos _carpeta;
     private readonly CancellationTokenSource _cierre = new();
+    private VentanaFicha? _ficha;
 
     public MainWindow(BaseDeDatos bd, CarpetaDatos carpeta)
     {
@@ -28,6 +30,7 @@ public partial class MainWindow : Window
         TextoAviso.Text = FuenteAtlas.Aviso;
         TextoUrl.Text = FuenteAtlas.Url;
 
+        Closing += (_, e) => e.Cancel = !CerrarFicha();
         Closed += (_, _) => _cierre.Cancel();
         MostrarEstado();
     }
@@ -60,7 +63,66 @@ public partial class MainWindow : Window
         var procesos = CargaCatalogo.Leer(_bd);
         ListaProcesos.ItemsSource = procesos;
         TextoEstado.Text =
-            $"Datos del Atlas descargados el {Fecha(instantanea.CompletadaEn!.Value)}: {procesos.Count} procesos.";
+            $"Datos del Atlas descargados el {Fecha(instantanea.CompletadaEn!.Value)}: {procesos.Count} procesos. " +
+            "Doble clic (o Enter) en un proceso para abrir su ficha.";
+    }
+
+    private void ListaProcesos_MouseDoubleClick(object sender, MouseButtonEventArgs e) => AbrirFicha();
+
+    private void ListaProcesos_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            AbrirFicha();
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>Abre la ficha del proceso elegido. Hay una sola ficha abierta a la vez.</summary>
+    private void AbrirFicha()
+    {
+        if (ListaProcesos.SelectedItem is not ProcesoRegistrado proceso)
+        {
+            return;
+        }
+
+        if (_ficha is not null && _ficha.IdProceso == proceso.Id)
+        {
+            _ficha.Activate();
+            return;
+        }
+
+        if (!CerrarFicha())
+        {
+            return;
+        }
+
+        try
+        {
+            _ficha = new VentanaFicha(_bd, proceso.Id) { Owner = this };
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, $"No se pudo abrir la ficha.\n\n{ex.Message}", "KB Restaurador",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+
+        _ficha.Closed += (sender, _) =>
+        {
+            if (ReferenceEquals(sender, _ficha))
+            {
+                _ficha = null;
+            }
+        };
+        _ficha.Show();
+    }
+
+    /// <summary>Cierra la ficha abierta, si hay. Devuelve <c>false</c> si el restaurador decidió no cerrarla.</summary>
+    private bool CerrarFicha()
+    {
+        _ficha?.Close();
+        return _ficha is null;
     }
 
     private async void BotonIngesta_Click(object sender, RoutedEventArgs e)
