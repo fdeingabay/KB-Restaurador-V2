@@ -1,9 +1,13 @@
 using System.Globalization;
 using System.Net.Http;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using KbRestaurador.Core.Atribucion;
+using Acervo = KbRestaurador.Core.Curaduria.Acervo;
 using Cobertura = KbRestaurador.Core.Curaduria.Cobertura;
+using FiltroProcesos = KbRestaurador.Core.Curaduria.FiltroProcesos;
 using UltimaFicha = KbRestaurador.Core.Curaduria.UltimaFicha;
 using KbRestaurador.Core.Datos;
 using KbRestaurador.Core.Ingesta;
@@ -11,8 +15,9 @@ using KbRestaurador.Core.Ingesta;
 namespace KbRestaurador.App;
 
 /// <summary>
-/// Pantalla principal: la lista de procesos con su cobertura (RF-20), el botón de ingesta y la
-/// atribución a IPI (RF-32).
+/// Pantalla principal: la lista de procesos con su cobertura (RF-20), la marca de acervo (RF-21), el
+/// filtro de acervo y la búsqueda por nombre (RF-22, RF-23), el botón de ingesta y la atribución a IPI
+/// (RF-32).
 /// </summary>
 public partial class MainWindow : Window
 {
@@ -67,7 +72,7 @@ public partial class MainWindow : Window
         if (instantanea is null)
         {
             BotonIngesta.IsEnabled = true;
-            ListaProcesos.ItemsSource = null;
+            MostrarProcesos(null);
             TextoEstado.Text = "Todavía no hay datos del Atlas. La descarga se hace una sola vez y necesita conexión.";
             return;
         }
@@ -75,7 +80,7 @@ public partial class MainWindow : Window
         BotonIngesta.IsEnabled = false;
         if (!instantanea.EstaCompleta)
         {
-            ListaProcesos.ItemsSource = null;
+            MostrarProcesos(null);
             TextoEstado.Text =
                 $"La descarga iniciada el {Fecha(instantanea.IniciadaEn)} quedó incompleta. " +
                 $"Para rehacerla, cerrar la aplicación y borrar la carpeta {_carpeta.Ruta}.";
@@ -83,12 +88,80 @@ public partial class MainWindow : Window
         }
 
         var cobertura = Cobertura.Leer(_bd).ToDictionary(c => c.IdProceso);
-        var procesos = CargaCatalogo.Leer(_bd).Select(p => new FilaProceso(p, cobertura[p.Id])).ToList();
-        ListaProcesos.ItemsSource = procesos;
+        var acervo = Acervo.Leer(_bd);
+        var procesos = CargaCatalogo.Leer(_bd)
+            .Select(p => new FilaProceso(p, cobertura[p.Id], acervo.Contains(p.Id)))
+            .ToList();
+        MostrarProcesos(procesos);
         BotonControl.IsEnabled = true;
         TextoEstado.Text =
             $"Datos del Atlas descargados el {Fecha(instantanea.CompletadaEn!.Value)}: {procesos.Count} procesos. " +
             "Doble clic (o Enter) en un proceso para abrir su ficha.";
+    }
+
+    /// <summary>
+    /// Llena la lista con los procesos, o la vacía con <c>null</c>. La búsqueda y el filtro de acervo
+    /// solo se habilitan con procesos.
+    /// </summary>
+    private void MostrarProcesos(IReadOnlyList<FilaProceso>? procesos)
+    {
+        ListaProcesos.ItemsSource = procesos;
+        TextoBusqueda.IsEnabled = procesos is not null;
+        CasillaSoloAcervo.IsEnabled = procesos is not null;
+        AplicarFiltro();
+    }
+
+    /// <summary>
+    /// Muestra solo los procesos que pasan la búsqueda y el filtro de acervo (RF-22, RF-23). Se vuelve a
+    /// aplicar tras cada cambio en el filtro y en el acervo, así un proceso desmarcado con el filtro activo
+    /// deja de figurar (AC-29).
+    /// </summary>
+    private void AplicarFiltro()
+    {
+        if (ListaProcesos.ItemsSource is not IReadOnlyList<FilaProceso> procesos)
+        {
+            TextoCantidad.Text = "";
+            return;
+        }
+
+        var filtro = new FiltroProcesos(CasillaSoloAcervo.IsChecked == true, TextoBusqueda.Text);
+        var acervo = procesos.Where(p => p.EnAcervo).Select(p => p.Id).ToHashSet();
+        var vista = CollectionViewSource.GetDefaultView(procesos);
+        vista.Filter = o => o is FilaProceso fila && filtro.Incluye(fila.Proceso, acervo);
+
+        var visibles = procesos.Count(p => filtro.Incluye(p.Proceso, acervo));
+        TextoCantidad.Text = $"Se muestran {visibles} de {procesos.Count} procesos.";
+    }
+
+    private void Filtro_Cambio(object sender, RoutedEventArgs e) => AplicarFiltro();
+
+    /// <summary>Guarda la marca de acervo que el restaurador acaba de cambiar (RF-21).</summary>
+    private void CasillaAcervo_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not CheckBox { DataContext: FilaProceso fila })
+        {
+            return;
+        }
+
+        try
+        {
+            if (fila.EnAcervo)
+            {
+                Acervo.Marcar(_bd, fila.Id);
+            }
+            else
+            {
+                Acervo.Desmarcar(_bd, fila.Id);
+            }
+        }
+        catch (Exception ex)
+        {
+            fila.EnAcervo = !fila.EnAcervo;
+            MessageBox.Show(this, $"No se pudo guardar la marca de acervo.\n\n{ex.Message}", "KB Restaurador",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+
+        AplicarFiltro();
     }
 
     /// <summary>Vuelve a leer la cobertura de todos los procesos, sin perder la selección (AC-23).</summary>

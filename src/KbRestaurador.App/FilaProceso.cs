@@ -5,12 +5,14 @@ using KbRestaurador.Core.Ingesta;
 namespace KbRestaurador.App;
 
 /// <summary>
-/// Una fila de la lista de procesos de la pantalla principal: el proceso y su cobertura (RF-20), que se
-/// actualiza tras cada cambio en una ficha.
+/// Una fila de la lista de procesos de la pantalla principal: el proceso, su cobertura (RF-20), que se
+/// actualiza tras cada cambio en una ficha, y si está marcado como presente en el acervo (RF-21).
 /// </summary>
-public sealed class FilaProceso(ProcesoRegistrado proceso, CoberturaDeProceso cobertura) : INotifyPropertyChanged
+public sealed class FilaProceso(ProcesoRegistrado proceso, CoberturaDeProceso cobertura, bool enAcervo)
+    : INotifyPropertyChanged
 {
     private CoberturaDeProceso _cobertura = cobertura;
+    private bool _enAcervo = enAcervo;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -29,6 +31,25 @@ public sealed class FilaProceso(ProcesoRegistrado proceso, CoberturaDeProceso co
     public int Afirmaciones => _cobertura.Afirmaciones;
 
     public int FacetasSinDatos => _cobertura.FacetasSinDatos;
+
+    /// <summary>
+    /// Si el proceso está marcado como presente en el acervo. La casilla de la lista lo cambia; quien
+    /// la atiende lo guarda y, si no puede, lo vuelve atrás.
+    /// </summary>
+    public bool EnAcervo
+    {
+        get => _enAcervo;
+        set
+        {
+            if (value == _enAcervo)
+            {
+                return;
+            }
+
+            _enAcervo = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(EnAcervo)));
+        }
+    }
 
     /// <summary>Muestra la cobertura nueva, si cambió.</summary>
     public void Actualizar(CoberturaDeProceso cobertura)

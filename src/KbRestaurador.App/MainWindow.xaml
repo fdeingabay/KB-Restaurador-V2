@@ -27,12 +27,33 @@
                        TextWrapping="Wrap" />
         </StackPanel>
 
+        <!-- Búsqueda por parte del nombre (RF-23) y filtro de acervo (RF-22); se combinan. -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+            <Label Content="_Buscar:" Target="{Binding ElementName=TextoBusqueda}" Padding="0,0,6,0"
+                   VerticalAlignment="Center" />
+            <TextBox x:Name="TextoBusqueda" Width="260" IsEnabled="False"
+                     VerticalContentAlignment="Center" TextChanged="Filtro_Cambio" />
+            <CheckBox x:Name="CasillaSoloAcervo" Content="Solo _acervo" Margin="16,0,0,0"
+                      VerticalAlignment="Center" IsEnabled="False"
+                      Checked="Filtro_Cambio" Unchecked="Filtro_Cambio" />
+            <TextBlock x:Name="TextoCantidad" Margin="16,0,0,0" VerticalAlignment="Center" />
+        </StackPanel>
+
         <!-- Lista de procesos con su cobertura: doble clic o Enter abre la ficha. -->
         <ListView x:Name="ListaProcesos" MouseDoubleClick="ListaProcesos_MouseDoubleClick"
                   KeyDown="ListaProcesos_KeyDown">
             <ListView.View>
                 <GridView>
-                    <GridViewColumn Header="Proceso" Width="340"
+                    <!-- Presente en el acervo (RF-21): se guarda al marcar o desmarcar. -->
+                    <GridViewColumn Header="Acervo" Width="60">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding EnAcervo, Mode=TwoWay}"
+                                          HorizontalAlignment="Center" Click="CasillaAcervo_Click" />
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="Proceso" Width="300"
                                     DisplayMemberBinding="{Binding Nombre}" />
                     <GridViewColumn Header="Sección" Width="210"
                                     DisplayMemberBinding="{Binding Seccion}" />
