@@ -1,4 +1,3 @@
-using System.Net;
 using System.Security.Cryptography;
 using KbRestaurador.Core.Curaduria;
 using KbRestaurador.Core.Datos;
@@ -15,7 +14,7 @@ namespace KbRestaurador.Core.Tests.Ingesta;
 /// </summary>
 public sealed class IngestaRealTests : IDisposable
 {
-    private static readonly string Fixtures = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Reales");
+    private static readonly string Fixtures = AtlasReal.Carpeta;
 
     private const int Inkjet = 47;
     private const int Bromoil = 71;
@@ -136,51 +135,7 @@ public sealed class IngestaRealTests : IDisposable
         Assert.Equal(m, Borrador.Leer(_bd, idProceso).Especimenes);
     }
 
-    private async Task<(Instantanea Instantanea, List<string> Pedidos)> Ingestar()
-    {
-        var atlas = new AtlasDeFixtures(Manifiesto().ToDictionary(
-            r => r.Url,
-            r => File.ReadAllBytes(Path.Combine(Fixtures, r.Archivo))));
-        using var cliente = new ClienteAtlas(atlas, new RelojQueNoEspera());
-        var instantanea = await IngestaAtlas.EjecutarAsync(_bd, _carpeta, cliente, TimeProvider.System);
-        return (instantanea, atlas.Pedidos);
-    }
+    private Task<(Instantanea Instantanea, List<string> Pedidos)> Ingestar() => AtlasReal.Ingestar(_bd, _carpeta);
 
-    private sealed record RecursoDelManifiesto(string Url, string Archivo, string Sha256, int Tamano);
-
-    private static List<RecursoDelManifiesto> Manifiesto() =>
-        File.ReadAllLines(Path.Combine(Fixtures, "manifiesto.tsv"))
-            .Skip(1)
-            .Where(l => l.Length > 0)
-            .Select(l => l.Split('\t'))
-            .Select(c => new RecursoDelManifiesto(c[0], c[1], c[2], int.Parse(c[3])))
-            .ToList();
-
-    /// <summary>Sirve cada recurso del manifiesto en su URL; cualquier otra URL responde 404.</summary>
-    private sealed class AtlasDeFixtures(Dictionary<string, byte[]> recursos) : HttpMessageHandler
-    {
-        public List<string> Pedidos { get; } = [];
-
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-        {
-            var url = request.RequestUri!.AbsoluteUri;
-            Pedidos.Add(url);
-
-            return Task.FromResult(recursos.TryGetValue(url, out var bytes)
-                ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) }
-                : new HttpResponseMessage(HttpStatusCode.NotFound));
-        }
-    }
-
-    /// <summary>Reloj en el que las pausas entre pedidos pasan al instante.</summary>
-    private sealed class RelojQueNoEspera : IReloj
-    {
-        public TimeSpan Ahora { get; private set; }
-
-        public Task EsperarAsync(TimeSpan duracion, CancellationToken cancelacion)
-        {
-            Ahora += duracion;
-            return Task.CompletedTask;
-        }
-    }
+    private static List<AtlasReal.RecursoDelManifiesto> Manifiesto() => AtlasReal.Manifiesto();
 }
