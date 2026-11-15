@@ -77,16 +77,20 @@ public partial class MainWindow : Window
             return;
         }
 
-        BotonIngesta.IsEnabled = false;
         if (!instantanea.EstaCompleta)
         {
+            // Una ingesta cortada se reanuda sin volver a pedir lo ya descargado (RF-06).
+            BotonIngesta.Content = "Reanudar descarga del Atlas";
+            BotonIngesta.IsEnabled = true;
             MostrarProcesos(null);
             TextoEstado.Text =
-                $"La descarga iniciada el {Fecha(instantanea.IniciadaEn)} quedó incompleta. " +
-                $"Para rehacerla, cerrar la aplicación y borrar la carpeta {_carpeta.Ruta}.";
+                $"La descarga iniciada el {Fecha(instantanea.IniciadaEn)} quedó incompleta " +
+                $"({instantanea.Recursos().Count} recursos descargados). Se puede reanudar sin volver a bajar lo ya descargado.";
             return;
         }
 
+        BotonIngesta.Content = "Descargar datos del Atlas";
+        BotonIngesta.IsEnabled = false;
         var cobertura = Cobertura.Leer(_bd).ToDictionary(c => c.IdProceso);
         var acervo = Acervo.Leer(_bd);
         var procesos = CargaCatalogo.Leer(_bd)
@@ -270,11 +274,14 @@ public partial class MainWindow : Window
         BotonIngesta.IsEnabled = false;
         TextoEstado.Text = "Descargando los datos del Atlas, de a un pedido por segundo…";
 
+        // Progress<T> se crea en el hilo de la interfaz y le devuelve cada aviso a ese hilo (RF-07).
+        var progreso = new Progress<ProgresoIngesta>(MostrarProgreso);
+
         string? error = null;
         try
         {
             using var cliente = new ClienteAtlas();
-            await IngestaAtlas.EjecutarAsync(_bd, _carpeta, cliente, TimeProvider.System, cancelacion: _cierre.Token);
+            await IngestaAtlas.EjecutarAsync(_bd, _carpeta, cliente, TimeProvider.System, progreso, _cierre.Token);
         }
         catch (OperationCanceledException) when (_cierre.IsCancellationRequested)
         {
@@ -298,6 +305,17 @@ public partial class MainWindow : Window
         {
             MessageBox.Show(this, error, "KB Restaurador", MessageBoxButton.OK, MessageBoxImage.Error);
         }
+    }
+
+    /// <summary>
+    /// Muestra los recursos descargados y, una vez conocidas las facetas, el total a descargar (RF-07,
+    /// AC-06, AC-07).
+    /// </summary>
+    private void MostrarProgreso(ProgresoIngesta progreso)
+    {
+        TextoEstado.Text = progreso.Total is int total
+            ? $"Descargando los datos del Atlas, de a un pedido por segundo: {progreso.Descargados} de {total} recursos."
+            : $"Descargando los datos del Atlas, de a un pedido por segundo: {progreso.Descargados} recursos (el total se conoce con las facetas).";
     }
 
     private static string Fecha(DateTimeOffset fecha) =>
