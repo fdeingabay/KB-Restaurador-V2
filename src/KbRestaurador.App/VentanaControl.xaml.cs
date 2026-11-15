@@ -18,12 +18,72 @@ public partial class VentanaControl : Window
     private readonly BaseDeDatos _bd;
     private readonly IReadOnlyList<ProcesoRegistrado> _procesos;
 
+    private const string ConjuntoCambiado = "El conjunto de control cambió: volver a ejecutarlo.";
+
     public VentanaControl(BaseDeDatos bd)
     {
         _bd = bd;
         InitializeComponent();
         _procesos = CargaCatalogo.Leer(bd);
         MostrarObras();
+        LimpiarEjecucion("Todavía no se ejecutó el conjunto de control.");
+    }
+
+    /// <summary>
+    /// Ejecuta el conjunto de control con la base tal como está (RF-29) y muestra el reporte, la explicación
+    /// de cada obra (RF-30) y el resumen (RF-31). El resultado no se guarda: cada ejecución es nueva.
+    /// </summary>
+    private void Ejecutar_Click(object sender, RoutedEventArgs e)
+    {
+        EjecucionControl ejecucion;
+        VocabularioObras vocabulario;
+        try
+        {
+            ejecucion = ReglaControl.Ejecutar(_bd);
+            vocabulario = VocabularioObras.Leer(_bd);
+        }
+        catch (Exception ex)
+        {
+            LimpiarEjecucion("La ejecución falló.");
+            Error($"No se pudo ejecutar el conjunto de control.\n\n{ex.Message}");
+            return;
+        }
+
+        var nombres = _procesos.ToDictionary(p => p.Id, p => p.Nombre);
+        string Nombre(int id) => nombres.GetValueOrDefault(id, $"proceso {id}");
+
+        var filas = ejecucion.Obras
+            .Select(r => new FilaResultado(
+                $"Obra {r.Obra.Id}",
+                Nombre(r.Obra.IdProceso),
+                ExplicacionObra.Nombre(r.Resultado),
+                ExplicacionObra.Armar(r, Nombre, vocabulario)))
+            .ToList();
+
+        GrillaResumen.ItemsSource = ejecucion.Resumen.PorResultado
+            .Select(c => new FilaResumen(ExplicacionObra.Nombre(c.Resultado), c.Cantidad, $"{c.Porcentaje:0.#} %"))
+            .Append(new FilaResumen("Total", ejecucion.Resumen.TotalObras, ejecucion.Resumen.TotalObras == 0 ? "—" : "100 %"))
+            .ToList();
+        ListaResultados.ItemsSource = filas;
+        ListaResultados.SelectedItem = filas.FirstOrDefault();
+
+        var hora = DateTime.Now.ToString("HH:mm:ss");
+        TextoEjecucion.Text = filas.Count == 0
+            ? $"Ejecutado a las {hora}. No hay obras en el conjunto de control."
+            : $"Ejecutado a las {hora}. Elegir una obra para ver la explicación de su resultado. "
+              + "Si se cambian obras o fichas, volver a ejecutar.";
+    }
+
+    private void ListaResultados_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e) =>
+        TextoExplicacion.Text = (ListaResultados.SelectedItem as FilaResultado)?.Explicacion ?? "";
+
+    /// <summary>Saca el resultado mostrado, para no confundirlo con el del conjunto actual.</summary>
+    private void LimpiarEjecucion(string estado)
+    {
+        GrillaResumen.ItemsSource = null;
+        ListaResultados.ItemsSource = null;
+        TextoExplicacion.Text = "";
+        TextoEjecucion.Text = estado;
     }
 
     private void MostrarObras(long? seleccionar = null)
@@ -113,6 +173,8 @@ public partial class VentanaControl : Window
             return;
         }
 
+        LimpiarEjecucion(ConjuntoCambiado);
+
         // Una obra nueva queda última: su id es el mayor (AUTOINCREMENT).
         MostrarObras(obra?.Id ?? ConjuntoControl.Leer(_bd).LastOrDefault()?.Id);
     }
@@ -145,6 +207,7 @@ public partial class VentanaControl : Window
             Error($"No se pudo borrar la obra.\n\n{ex.Message}");
         }
 
+        LimpiarEjecucion(ConjuntoCambiado);
         MostrarObras();
     }
 

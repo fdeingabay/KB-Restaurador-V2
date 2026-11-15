@@ -3,36 +3,99 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Conjunto de control — KB Restaurador" Height="720" Width="1200">
     <DockPanel Margin="16">
-        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-            <TextBlock Text="Conjunto de control" FontSize="18" FontWeight="SemiBold" />
-            <TextBlock x:Name="TextoEstado" Margin="0,4,0,8" TextWrapping="Wrap" />
-            <StackPanel Orientation="Horizontal">
-                <Button Content="Nueva obra" Padding="12,4" Click="Nueva_Click" />
-                <Button x:Name="BotonEditar" Content="Editar" Padding="12,4" Margin="8,0,0,0"
-                        Click="Editar_Click" />
-                <Button x:Name="BotonBorrar" Content="Borrar" Padding="12,4" Margin="8,0,0,0"
-                        Click="Borrar_Click" />
-            </StackPanel>
-        </StackPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Conjunto de control" FontSize="18" FontWeight="SemiBold"
+                   Margin="0,0,0,8" />
 
-        <!-- Obras: doble clic o Enter abre el formulario para editarla. -->
-        <ListView x:Name="ListaObras" SelectionMode="Single"
-                  MouseDoubleClick="ListaObras_MouseDoubleClick" KeyDown="ListaObras_KeyDown"
-                  SelectionChanged="ListaObras_SelectionChanged">
-            <ListView.View>
-                <GridView>
-                    <GridViewColumn Header="Obra" Width="80" DisplayMemberBinding="{Binding Titulo}" />
-                    <GridViewColumn Header="Proceso dictaminado" Width="360"
-                                    DisplayMemberBinding="{Binding Proceso}" />
-                    <GridViewColumn Header="Valores observados" Width="700">
-                        <GridViewColumn.CellTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding Valores}" TextWrapping="Wrap" />
-                            </DataTemplate>
-                        </GridViewColumn.CellTemplate>
-                    </GridViewColumn>
-                </GridView>
-            </ListView.View>
-        </ListView>
+        <TabControl x:Name="Pestanas">
+            <!-- Obras (RF-25 a RF-28). -->
+            <TabItem Header="Obras">
+                <DockPanel Margin="8">
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <TextBlock x:Name="TextoEstado" Margin="0,0,0,8" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Nueva obra" Padding="12,4" Click="Nueva_Click" />
+                            <Button x:Name="BotonEditar" Content="Editar" Padding="12,4" Margin="8,0,0,0"
+                                    Click="Editar_Click" />
+                            <Button x:Name="BotonBorrar" Content="Borrar" Padding="12,4" Margin="8,0,0,0"
+                                    Click="Borrar_Click" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Obras: doble clic o Enter abre el formulario para editarla. -->
+                    <ListView x:Name="ListaObras" SelectionMode="Single"
+                              MouseDoubleClick="ListaObras_MouseDoubleClick" KeyDown="ListaObras_KeyDown"
+                              SelectionChanged="ListaObras_SelectionChanged">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Obra" Width="80" DisplayMemberBinding="{Binding Titulo}" />
+                                <GridViewColumn Header="Proceso dictaminado" Width="360"
+                                                DisplayMemberBinding="{Binding Proceso}" />
+                                <GridViewColumn Header="Valores observados" Width="680">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Valores}" TextWrapping="Wrap" />
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </DockPanel>
+            </TabItem>
+
+            <!-- Ejecución (RF-29 a RF-31): reporte obra por obra, explicación y resumen. -->
+            <TabItem Header="Ejecución">
+                <DockPanel Margin="8">
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="BotonEjecutar" Content="Ejecutar el conjunto de control" Padding="12,4"
+                                    Click="Ejecutar_Click" />
+                            <TextBlock x:Name="TextoEjecucion" Margin="12,0,0,0" VerticalAlignment="Center"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <!-- Resumen (RF-31): cantidad y porcentaje de obras con cada resultado. -->
+                        <DataGrid x:Name="GrillaResumen" Margin="0,12,0,0" AutoGenerateColumns="False"
+                                  IsReadOnly="True" HeadersVisibility="Column" CanUserSortColumns="False"
+                                  CanUserReorderColumns="False" CanUserResizeRows="False"
+                                  HorizontalAlignment="Left" GridLinesVisibility="Horizontal">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Resultado" Width="240" Binding="{Binding Resultado}" />
+                                <DataGridTextColumn Header="Obras" Width="80" Binding="{Binding Cantidad}" />
+                                <DataGridTextColumn Header="Porcentaje" Width="100" Binding="{Binding Porcentaje}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="5*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="6*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Reporte obra por obra (RF-29). -->
+                        <ListView x:Name="ListaResultados" Grid.Column="0" SelectionMode="Single"
+                                  SelectionChanged="ListaResultados_SelectionChanged">
+                            <ListView.View>
+                                <GridView>
+                                    <GridViewColumn Header="Obra" Width="70" DisplayMemberBinding="{Binding Titulo}" />
+                                    <GridViewColumn Header="Proceso dictaminado" Width="260"
+                                                    DisplayMemberBinding="{Binding Proceso}" />
+                                    <GridViewColumn Header="Resultado" Width="190"
+                                                    DisplayMemberBinding="{Binding Resultado}" />
+                                </GridView>
+                            </ListView.View>
+                        </ListView>
+
+                        <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" />
+
+                        <!-- Explicación (RF-30): texto copiable, sin hipervínculos (RNF-06). -->
+                        <TextBox x:Name="TextoExplicacion" Grid.Column="2" IsReadOnly="True" TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto" FontFamily="Consolas" Padding="8" />
+                    </Grid>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
     </DockPanel>
 </Window>

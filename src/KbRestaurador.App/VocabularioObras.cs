@@ -70,6 +70,18 @@ public sealed class VocabularioObras
         return string.Join(" · ", partes);
     }
 
+    /// <summary>Un valor con su faceta: "Faceta: valor (término)".</summary>
+    public string Valor(int idValor)
+    {
+        if (!_facetaDeValor.TryGetValue(idValor, out var faceta))
+        {
+            return $"valor {idValor}";
+        }
+
+        var valor = faceta.Valores.First(v => v.Id == idValor);
+        return $"{faceta.Faceta.NombreEspanol}: {Etiqueta(valor.Id, valor.Nombre)}";
+    }
+
     private static string Titulo(FacetaDelVocabulario faceta) =>
         $"{faceta.Faceta.NombreEspanol} · {faceta.Faceta.NombreAtlas}";
 
