@@ -57,7 +57,8 @@ public static class FichaProceso
         return new FichaDeProceso(proceso, borrador.Especimenes, vistas);
     }
 
-    private static string NombreEspanol(Vista vista) => vista switch
+    /// <summary>El nombre en español de la vista: Objeto, Superficie o Magnificación.</summary>
+    public static string NombreEspanol(Vista vista) => vista switch
     {
         Vista.Objeto => "Objeto",
         Vista.Superficie => "Superficie",

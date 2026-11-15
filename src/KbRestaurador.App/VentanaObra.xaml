@@ -1,0 +1,74 @@
+<Window x:Class="KbRestaurador.App.VentanaObra"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Obra de control — KB Restaurador" Height="760" Width="1000"
+        WindowStartupLocation="CenterOwner">
+    <DockPanel Margin="16">
+        <!-- Proceso dictaminado (RF-25). -->
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <TextBlock x:Name="TextoTitulo" FontSize="18" FontWeight="SemiBold" />
+            <TextBlock Margin="0,4,0,8" TextWrapping="Wrap"
+                       Text="Elegir el proceso que dictaminó y marcar los valores observados: uno o más en cada faceta observada. Las facetas sin ningún valor marcado quedan sin observar." />
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Proceso dictaminado:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <ComboBox x:Name="ComboProceso" Width="600" IsTextSearchEnabled="True"
+                          TextSearch.TextPath="Nombre">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock>
+                                <Run Text="{Binding Nombre, Mode=OneWay}" />
+                                <Run Text="{Binding Tipo.Nombre, Mode=OneWay, StringFormat='— {0}'}" Foreground="#666666" />
+                            </TextBlock>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Guardar o cancelar; si la obra no cumple RF-26, no se guarda y se dice por qué. -->
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Guardar" Padding="16,4" IsDefault="True" Click="Guardar_Click" />
+                <Button Content="Cancelar" Padding="16,4" Margin="8,0,0,0" IsCancel="True" />
+            </StackPanel>
+            <TextBlock x:Name="TextoError" Foreground="#B00020" TextWrapping="Wrap"
+                       VerticalAlignment="Center" />
+        </DockPanel>
+
+        <!-- Valores observados: las facetas en las tres vistas de RF-13, sin Unknown (RF-33). -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="Vistas">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="0,0,0,16">
+                            <TextBlock Text="{Binding Nombre}" FontSize="16" FontWeight="SemiBold" />
+                            <ItemsControl ItemsSource="{Binding Facetas}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="12,8,0,0">
+                                            <TextBlock Text="{Binding Titulo}" FontWeight="SemiBold" />
+                                            <ItemsControl ItemsSource="{Binding Valores}" Margin="0,4,0,0">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <WrapPanel />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <CheckBox Content="{Binding Etiqueta}"
+                                                                  IsChecked="{Binding Marcado}"
+                                                                  Margin="0,2,16,2" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

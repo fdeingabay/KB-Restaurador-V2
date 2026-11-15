@@ -1,0 +1,38 @@
+<Window x:Class="KbRestaurador.App.VentanaControl"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Conjunto de control — KB Restaurador" Height="720" Width="1200">
+    <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <TextBlock Text="Conjunto de control" FontSize="18" FontWeight="SemiBold" />
+            <TextBlock x:Name="TextoEstado" Margin="0,4,0,8" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Nueva obra" Padding="12,4" Click="Nueva_Click" />
+                <Button x:Name="BotonEditar" Content="Editar" Padding="12,4" Margin="8,0,0,0"
+                        Click="Editar_Click" />
+                <Button x:Name="BotonBorrar" Content="Borrar" Padding="12,4" Margin="8,0,0,0"
+                        Click="Borrar_Click" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Obras: doble clic o Enter abre el formulario para editarla. -->
+        <ListView x:Name="ListaObras" SelectionMode="Single"
+                  MouseDoubleClick="ListaObras_MouseDoubleClick" KeyDown="ListaObras_KeyDown"
+                  SelectionChanged="ListaObras_SelectionChanged">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="Obra" Width="80" DisplayMemberBinding="{Binding Titulo}" />
+                    <GridViewColumn Header="Proceso dictaminado" Width="360"
+                                    DisplayMemberBinding="{Binding Proceso}" />
+                    <GridViewColumn Header="Valores observados" Width="700">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Valores}" TextWrapping="Wrap" />
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                </GridView>
+            </ListView.View>
+        </ListView>
+    </DockPanel>
+</Window>

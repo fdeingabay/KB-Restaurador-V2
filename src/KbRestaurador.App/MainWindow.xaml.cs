@@ -20,6 +20,7 @@ public partial class MainWindow : Window
     private readonly CarpetaDatos _carpeta;
     private readonly CancellationTokenSource _cierre = new();
     private VentanaFicha? _ficha;
+    private VentanaControl? _control;
 
     public MainWindow(BaseDeDatos bd, CarpetaDatos carpeta)
     {
@@ -81,6 +82,7 @@ public partial class MainWindow : Window
 
         var procesos = CargaCatalogo.Leer(_bd);
         ListaProcesos.ItemsSource = procesos;
+        BotonControl.IsEnabled = true;
         TextoEstado.Text =
             $"Datos del Atlas descargados el {Fecha(instantanea.CompletadaEn!.Value)}: {procesos.Count} procesos. " +
             "Doble clic (o Enter) en un proceso para abrir su ficha.";
@@ -145,6 +147,30 @@ public partial class MainWindow : Window
     {
         _ficha?.Close();
         return _ficha is null;
+    }
+
+    /// <summary>Abre el conjunto de control. Hay una sola ventana del conjunto abierta a la vez.</summary>
+    private void BotonControl_Click(object sender, RoutedEventArgs e)
+    {
+        if (_control is not null)
+        {
+            _control.Activate();
+            return;
+        }
+
+        try
+        {
+            _control = new VentanaControl(_bd) { Owner = this };
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, $"No se pudo abrir el conjunto de control.\n\n{ex.Message}", "KB Restaurador",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+
+        _control.Closed += (_, _) => _control = null;
+        _control.Show();
     }
 
     private async void BotonIngesta_Click(object sender, RoutedEventArgs e)

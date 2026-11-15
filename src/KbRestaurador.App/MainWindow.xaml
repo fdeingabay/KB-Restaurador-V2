@@ -20,6 +20,9 @@
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
             <Button x:Name="BotonIngesta" Content="Descargar datos del Atlas"
                     Padding="12,4" Click="BotonIngesta_Click" />
+            <!-- Medición (RF-25 a RF-31): solo con una instantánea completa. -->
+            <Button x:Name="BotonControl" Content="Conjunto de control" Margin="8,0,0,0"
+                    Padding="12,4" IsEnabled="False" Click="BotonControl_Click" />
             <TextBlock x:Name="TextoEstado" VerticalAlignment="Center" Margin="12,0,0,0"
                        TextWrapping="Wrap" />
         </StackPanel>
