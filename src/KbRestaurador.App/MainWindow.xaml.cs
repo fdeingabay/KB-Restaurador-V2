@@ -274,7 +274,7 @@ public partial class MainWindow : Window
         try
         {
             using var cliente = new ClienteAtlas();
-            await IngestaAtlas.EjecutarAsync(_bd, _carpeta, cliente, TimeProvider.System, _cierre.Token);
+            await IngestaAtlas.EjecutarAsync(_bd, _carpeta, cliente, TimeProvider.System, cancelacion: _cierre.Token);
         }
         catch (OperationCanceledException) when (_cierre.IsCancellationRequested)
         {
