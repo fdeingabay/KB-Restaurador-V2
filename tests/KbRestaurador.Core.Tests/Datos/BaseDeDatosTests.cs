@@ -36,11 +36,11 @@ public sealed class BaseDeDatosTests : IDisposable
     }
 
     [Fact]
-    public void El_esquema_actual_tiene_la_instantanea_sus_recursos_las_facetas_el_catalogo_la_matriz_los_terminos_las_afirmaciones_la_ultima_ficha_y_el_conjunto_de_control()
+    public void El_esquema_actual_tiene_la_instantanea_sus_recursos_las_facetas_el_catalogo_la_matriz_los_terminos_las_afirmaciones_la_ultima_ficha_el_conjunto_de_control_y_el_acervo()
     {
         var bd = BaseDeDatos.Abrir(_carpeta);
 
-        Assert.Equal(8, bd.Version);
+        Assert.Equal(9, bd.Version);
         using var conexion = bd.AbrirConexion();
         Assert.Equal(1L, Escalar(conexion, "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'instantanea';"));
         Assert.Equal(1L, Escalar(conexion, "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'recurso';"));
@@ -56,6 +56,7 @@ public sealed class BaseDeDatosTests : IDisposable
         Assert.Equal(1L, Escalar(conexion, "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'ultima_ficha';"));
         Assert.Equal(1L, Escalar(conexion, "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'obra_control';"));
         Assert.Equal(1L, Escalar(conexion, "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'obra_valor';"));
+        Assert.Equal(1L, Escalar(conexion, "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'acervo';"));
     }
 
     [Theory]

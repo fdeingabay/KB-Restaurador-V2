@@ -150,5 +150,13 @@ internal static class Migraciones
             PRIMARY KEY (obra_id, valor_id)
         ) STRICT, WITHOUT ROWID;
         """,
+
+        // 9. Procesos presentes en el acervo del museo (RF-21): una fila por proceso marcado; sin fila,
+        // no está marcado.
+        """
+        CREATE TABLE acervo (
+            proceso_id INTEGER PRIMARY KEY REFERENCES proceso (id)
+        ) STRICT;
+        """,
     ];
 }
