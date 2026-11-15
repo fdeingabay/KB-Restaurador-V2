@@ -134,5 +134,21 @@ internal static class Migraciones
             proceso_id INTEGER NOT NULL REFERENCES proceso (id)
         ) STRICT;
         """,
+
+        // 8. Conjunto de control (RF-25 a RF-28): cada obra con el proceso que dictaminó el restaurador y
+        // sus valores observados; la faceta sale del valor. AUTOINCREMENT para que una obra nueva no
+        // herede el id de una borrada.
+        """
+        CREATE TABLE obra_control (
+            id         INTEGER PRIMARY KEY AUTOINCREMENT,
+            proceso_id INTEGER NOT NULL REFERENCES proceso (id)
+        ) STRICT;
+
+        CREATE TABLE obra_valor (
+            obra_id  INTEGER NOT NULL REFERENCES obra_control (id) ON DELETE CASCADE,
+            valor_id INTEGER NOT NULL REFERENCES valor (id),
+            PRIMARY KEY (obra_id, valor_id)
+        ) STRICT, WITHOUT ROWID;
+        """,
     ];
 }
