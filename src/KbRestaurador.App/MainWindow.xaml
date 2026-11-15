@@ -2,6 +2,42 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="KB Restaurador" Height="720" Width="1200">
-    <Grid>
-    </Grid>
+    <DockPanel Margin="16">
+        <!-- Atribución (RF-32, AC-40): visible siempre, sin ninguna acción. -->
+        <Border DockPanel.Dock="Bottom" BorderBrush="#CCCCCC" BorderThickness="0,1,0,0"
+                Margin="0,12,0,0" Padding="0,8,0,0">
+            <StackPanel>
+                <TextBlock>
+                    <Run Text="Fuente: " /><Run x:Name="TextoFuente" FontWeight="SemiBold" />
+                </TextBlock>
+                <TextBlock x:Name="TextoAviso" />
+                <TextBox x:Name="TextoUrl" IsReadOnly="True" BorderThickness="0"
+                         Background="Transparent" Padding="0" />
+            </StackPanel>
+        </Border>
+
+        <!-- Ingesta (AC-04): una sola acción. -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
+            <Button x:Name="BotonIngesta" Content="Descargar datos del Atlas"
+                    Padding="12,4" Click="BotonIngesta_Click" />
+            <TextBlock x:Name="TextoEstado" VerticalAlignment="Center" Margin="12,0,0,0"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- Lista de procesos. -->
+        <ListView x:Name="ListaProcesos">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="Proceso" Width="420"
+                                    DisplayMemberBinding="{Binding Nombre}" />
+                    <GridViewColumn Header="Sección" Width="260"
+                                    DisplayMemberBinding="{Binding Seccion.Nombre}" />
+                    <GridViewColumn Header="Tipo" Width="260"
+                                    DisplayMemberBinding="{Binding Tipo.Nombre}" />
+                    <GridViewColumn Header="Especímenes" Width="100"
+                                    DisplayMemberBinding="{Binding Especimenes.Count}" />
+                </GridView>
+            </ListView.View>
+        </ListView>
+    </DockPanel>
 </Window>

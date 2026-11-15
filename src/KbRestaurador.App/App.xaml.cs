@@ -8,11 +8,15 @@ public partial class App : Application
     /// <summary>La base de la carpeta de datos junto al ejecutable, abierta al arrancar.</summary>
     public BaseDeDatos Base { get; private set; } = null!;
 
+    /// <summary>La carpeta de datos junto al ejecutable (base y recursos crudos).</summary>
+    public CarpetaDatos Carpeta { get; private set; } = null!;
+
     protected override void OnStartup(StartupEventArgs e)
     {
         try
         {
-            Base = BaseDeDatos.Abrir(CarpetaDatos.JuntoAlEjecutable());
+            Carpeta = CarpetaDatos.JuntoAlEjecutable();
+            Base = BaseDeDatos.Abrir(Carpeta);
         }
         catch (Exception ex)
         {
@@ -26,6 +30,6 @@ public partial class App : Application
         }
 
         base.OnStartup(e);
-        new MainWindow().Show();
+        new MainWindow(Base, Carpeta).Show();
     }
 }
