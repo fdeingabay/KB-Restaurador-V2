@@ -17,7 +17,7 @@ public sealed class BaseCompleta : IAsyncLifetime
 {
     public const int Obras = 20;
 
-    private readonly CarpetaDatos _carpeta =
+    public CarpetaDatos Carpeta { get; } =
         new(Path.Combine(Path.GetTempPath(), "kb-restaurador-tests", Guid.NewGuid().ToString("N")));
 
     public BaseDeDatos Bd { get; private set; } = null!;
@@ -29,8 +29,8 @@ public sealed class BaseCompleta : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        Bd = BaseDeDatos.Abrir(_carpeta);
-        await AtlasReal.Ingestar(Bd, _carpeta);
+        Bd = BaseDeDatos.Abrir(Carpeta);
+        await AtlasReal.Ingestar(Bd, Carpeta);
 
         Procesos = CargaCatalogo.Leer(Bd);
         var vocabulario = VocabularioFacetas.Leer(Bd);
@@ -85,9 +85,9 @@ public sealed class BaseCompleta : IAsyncLifetime
 
     public Task DisposeAsync()
     {
-        if (Directory.Exists(_carpeta.Ruta))
+        if (Directory.Exists(Carpeta.Ruta))
         {
-            Directory.Delete(_carpeta.Ruta, recursive: true);
+            Directory.Delete(Carpeta.Ruta, recursive: true);
         }
 
         return Task.CompletedTask;
