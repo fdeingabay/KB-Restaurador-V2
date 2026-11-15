@@ -25,7 +25,8 @@ public static class CargaFiltros
 
     /// <summary>
     /// Registra las facetas y los valores del recurso, todo en una transacción. Si el recurso trae una
-    /// faceta que no está en <see cref="TablaFacetas"/> o no tiene la forma esperada, lanza
+    /// faceta que no está en <see cref="TablaFacetas"/>, repite el id de una faceta o de un valor, o no
+    /// tiene la forma esperada, lanza
     /// <see cref="IngestaInterrumpidaException"/> y no registra nada (RF-34).
     /// </summary>
     public static void Cargar(BaseDeDatos bd, Instantanea instantanea, byte[] contenido)
@@ -118,9 +119,14 @@ public static class CargaFiltros
 
         using (documento)
         {
+            // Dónde apareció cada id (el id de su padre), para interrumpir si se repite (RF-34).
+            var seccionDeCadaFaceta = new Dictionary<int, int>();
+            var facetaDeCadaValor = new Dictionary<int, int>();
+
             var facetas = new List<FacetaRegistrada>();
             foreach (var seccion in Arreglo(documento.RootElement, "el recurso"))
             {
+                var idSeccion = Entero(Propiedad(seccion, "id", "una sección"), "el id de una sección");
                 foreach (var tipo in Arreglo(Propiedad(seccion, "types", "una sección"), "types de una sección"))
                 {
                     var id = Entero(Propiedad(tipo, "id", "una faceta"), "el id de una faceta");
@@ -131,12 +137,14 @@ public static class CargaFiltros
                             $"El recurso {Recurso} trae la faceta {id} \"{nombre}\", que no está en la tabla de facetas conocidas (RF-13).");
                     }
 
+                    Registrar(seccionDeCadaFaceta, id, idSeccion, "la faceta", "la sección");
                     var valores = new List<ValorRegistrado>();
                     foreach (var item in Arreglo(Propiedad(tipo, "items", $"la faceta {id}"), $"los valores de la faceta {id}"))
                     {
                         var idValor = Entero(Propiedad(item, "id", $"un valor de la faceta {id}"), $"el id de un valor de la faceta {id}");
                         var nombreValor = Texto(
                             Propiedad(item, "name", $"el valor {idValor}"), $"el nombre del valor {idValor}");
+                        Registrar(facetaDeCadaValor, idValor, id, "el valor", "la faceta");
                         valores.Add(new ValorRegistrado(idValor, nombreValor));
                     }
 
@@ -145,6 +153,21 @@ public static class CargaFiltros
             }
 
             return facetas;
+        }
+    }
+
+    /// <summary>
+    /// Anota en qué padre apareció el id; si ya había aparecido, interrumpe nombrando los dos lugares,
+    /// porque no hay forma de saber a cuál pertenece (RF-34).
+    /// </summary>
+    private static void Registrar(Dictionary<int, int> padreDeCadaId, int id, int idPadre, string elDato, string elPadre)
+    {
+        if (!padreDeCadaId.TryAdd(id, idPadre))
+        {
+            var donde = padreDeCadaId[id] == idPadre
+                ? $" en {elPadre} {idPadre}"
+                : $": en {elPadre} {padreDeCadaId[id]} y en {elPadre} {idPadre}";
+            throw new IngestaInterrumpidaException($"El recurso {Recurso} trae dos veces {elDato} {id}{donde}.");
         }
     }
 

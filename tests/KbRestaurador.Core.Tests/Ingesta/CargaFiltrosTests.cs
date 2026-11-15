@@ -132,6 +132,48 @@ public sealed class CargaFiltrosTests : IDisposable
         Assert.Empty(CargaFiltros.Leer(_bd));
     }
 
+    [Theory]
+    [InlineData(
+        """
+        [{"id": 1, "name": "Object View", "types": [{"id": 31, "name": "Primary Support", "items": []}]},
+         {"id": 2, "name": "Surface View", "types": [{"id": 31, "name": "Primary Support", "items": []}]}]
+        """,
+        new[] { "la faceta 31", "la sección 1", "la sección 2" })]
+    [InlineData(
+        """
+        [{"id": 1, "name": "Object View", "types": [
+            {"id": 31, "name": "Primary Support", "items": []}, {"id": 31, "name": "Primary Support", "items": []}]}]
+        """,
+        new[] { "la faceta 31", "la sección 1" })]
+    [InlineData(
+        """
+        [{"id": 1, "name": "Object View", "types": [
+            {"id": 31, "name": "Primary Support", "items": [{"id": 147, "name": "Paper"}]},
+            {"id": 35, "name": "Image Color/Tone", "items": [{"id": 147, "name": "Paper"}]}]}]
+        """,
+        new[] { "el valor 147", "la faceta 31", "la faceta 35" })]
+    [InlineData(
+        """
+        [{"id": 1, "name": "Object View", "types": [
+            {"id": 31, "name": "Primary Support", "items": [{"id": 147, "name": "Paper"}, {"id": 147, "name": "Paper"}]}]}]
+        """,
+        new[] { "el valor 147", "la faceta 31" })]
+    public void Un_id_repetido_interrumpe_la_carga_con_un_mensaje_que_nombra_el_dato_sin_registrar_nada(
+        string json, string[] enElMensaje)
+    {
+        // RF-34: un id repetido es ambiguo (¿a qué faceta pertenece el valor?); se interrumpe
+        // nombrando el dato y dónde aparece, en vez de dejar que falle la base.
+        var error = Assert.Throws<IngestaInterrumpidaException>(() =>
+            CargaFiltros.Cargar(_bd, _instantanea, Encoding.UTF8.GetBytes(json)));
+
+        foreach (var fragmento in enElMensaje)
+        {
+            Assert.Contains(fragmento, error.Message);
+        }
+
+        Assert.Empty(CargaFiltros.Leer(_bd));
+    }
+
     private static byte[] Fixture(string nombre) => File.ReadAllBytes(Path.Combine(Fixtures, nombre));
 
     /// <summary>Lectura independiente del recurso, para comparar con lo registrado.</summary>
