@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Windows;
 using System.Windows.Input;
 using KbRestaurador.Core.Atribucion;
+using UltimaFicha = KbRestaurador.Core.Curaduria.UltimaFicha;
 using KbRestaurador.Core.Datos;
 using KbRestaurador.Core.Ingesta;
 
@@ -33,6 +34,24 @@ public partial class MainWindow : Window
         Closing += (_, e) => e.Cancel = !CerrarFicha();
         Closed += (_, _) => _cierre.Cancel();
         MostrarEstado();
+    }
+
+    /// <summary>
+    /// Abre la ficha del último proceso que el restaurador abrió, si hay (RF-24). Se llama con la
+    /// pantalla principal ya visible, para que la ficha quede encima.
+    /// </summary>
+    public void AbrirUltimaFicha()
+    {
+        if (ListaProcesos.ItemsSource is not IReadOnlyList<ProcesoRegistrado> procesos
+            || UltimaFicha.Leer(_bd) is not int id
+            || procesos.FirstOrDefault(p => p.Id == id) is not { } proceso)
+        {
+            return;
+        }
+
+        ListaProcesos.SelectedItem = proceso;
+        ListaProcesos.ScrollIntoView(proceso);
+        AbrirFicha();
     }
 
     /// <summary>
@@ -99,7 +118,10 @@ public partial class MainWindow : Window
 
         try
         {
-            _ficha = new VentanaFicha(_bd, proceso.Id) { Owner = this };
+            var ficha = new VentanaFicha(_bd, proceso.Id) { Owner = this };
+            // Se registra al abrir, no al cerrar la aplicación, para que un corte no la pierda (AC-31).
+            UltimaFicha.Registrar(_bd, proceso.Id);
+            _ficha = ficha;
         }
         catch (Exception ex)
         {

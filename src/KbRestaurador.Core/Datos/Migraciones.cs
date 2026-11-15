@@ -125,5 +125,14 @@ internal static class Migraciones
                 OR (fuente = 'criterio' AND recurso_id IS NULL))
         ) STRICT, WITHOUT ROWID;
         """,
+
+        // 7. La ficha del último proceso abierto, para mostrarla al iniciar (RF-24). Una sola fila; sin
+        // fila, nunca se abrió una ficha y se muestra la pantalla principal.
+        """
+        CREATE TABLE ultima_ficha (
+            id         INTEGER PRIMARY KEY CHECK (id = 1),
+            proceso_id INTEGER NOT NULL REFERENCES proceso (id)
+        ) STRICT;
+        """,
     ];
 }

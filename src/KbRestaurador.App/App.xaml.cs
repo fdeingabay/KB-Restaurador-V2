@@ -30,6 +30,8 @@ public partial class App : Application
         }
 
         base.OnStartup(e);
-        new MainWindow(Base, Carpeta).Show();
+        var principal = new MainWindow(Base, Carpeta);
+        principal.Show();
+        principal.AbrirUltimaFicha();
     }
 }
