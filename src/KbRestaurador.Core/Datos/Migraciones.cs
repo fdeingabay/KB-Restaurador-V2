@@ -99,5 +99,14 @@ internal static class Migraciones
 
         CREATE INDEX matriz_especimen ON matriz (especimen_id);
         """,
+
+        // 5. Término en español de cada valor (RF-12). Lo carga el restaurador, no viene del Atlas: no
+        // lleva instantanea_id. Opcional (sin fila, no hay término) y tal como se escribió.
+        """
+        CREATE TABLE termino_espanol (
+            valor_id INTEGER PRIMARY KEY REFERENCES valor (id),
+            termino  TEXT NOT NULL
+        ) STRICT;
+        """,
     ];
 }
