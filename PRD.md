@@ -271,7 +271,7 @@ sus dictámenes, y por qué no cuando no lo hace.
   proceso, entonces cada una de las 9 facetas de la instantánea aparece una sola vez, dentro de
   la vista a la que la asigna el Atlas, con su nombre en español y el del Atlas según la tabla
   de RF-13, y las vistas aparecen en el orden objeto, superficie, magnificación.
-- **AC-18 (RF-14, RF-15):** Dado un proceso con M especímenes en la matriz, cuando se abre su
+- **AC-18 (RF-14, RF-15):** Dado un proceso con M especímenes en el catálogo, cuando se abre su
   ficha, entonces cada faceta muestra todos los valores de su vocabulario, cada uno con N de M,
   donde N es la cantidad de esos especímenes que lo tienen, y los valores con N > 0 son
   exactamente la unión de los valores de sus especímenes (el borrador; p. ej. M = 31 en Silver
